@@ -1,0 +1,139 @@
+id,name,model_id,group_id/id,operation,domain
+access_laundry_usage_settings_system,laundry.usage.settings,laundry.usage.settings,base.group_system,crud,
+access_laundry_branch_staff,laundry.branch,laundry.branch,scidecs_laundry.group_laundry_staff,r,
+access_laundry_branch_manager,laundry.branch,laundry.branch,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_branch_company,laundry.branch company,laundry.branch,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_stage_staff,laundry.stage,laundry.stage,scidecs_laundry.group_laundry_staff,r,
+access_laundry_stage_manager,laundry.stage,laundry.stage,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_stage_company,laundry.stage company,laundry.stage,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_service_staff,laundry.service,laundry.service,scidecs_laundry.group_laundry_staff,r,
+access_laundry_service_manager,laundry.service,laundry.service,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_service_company,laundry.service company,laundry.service,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_garment_category_staff,laundry.garment.category,laundry.garment.category,scidecs_laundry.group_laundry_staff,r,
+access_laundry_garment_category_manager,laundry.garment.category,laundry.garment.category,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_garment_category_company,laundry.garment.category company,laundry.garment.category,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_garment_staff,laundry.garment,laundry.garment,scidecs_laundry.group_laundry_staff,r,
+access_laundry_garment_manager,laundry.garment,laundry.garment,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_garment_company,laundry.garment company,laundry.garment,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_price_list_counter,laundry.price.list,laundry.price.list,scidecs_laundry.group_laundry_counter,r,
+access_laundry_price_list_manager,laundry.price.list,laundry.price.list,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_price_list_company,laundry.price.list company,laundry.price.list,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_price_counter,laundry.price,laundry.price,scidecs_laundry.group_laundry_counter,r,
+access_laundry_price_manager,laundry.price,laundry.price,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_price_company,laundry.price company,laundry.price,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_machine_staff,laundry.machine,laundry.machine,scidecs_laundry.group_laundry_staff,r,
+access_laundry_machine_manager,laundry.machine,laundry.machine,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_machine_company,laundry.machine company,laundry.machine,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_program_staff,laundry.program,laundry.program,scidecs_laundry.group_laundry_staff,r,
+access_laundry_program_manager,laundry.program,laundry.program,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_program_company,laundry.program company,laundry.program,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_program_chemical_staff,laundry.program.chemical,laundry.program.chemical,scidecs_laundry.group_laundry_staff,r,
+access_laundry_program_chemical_manager,laundry.program.chemical,laundry.program.chemical,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_program_chemical_company,laundry.program.chemical company,laundry.program.chemical,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_staff_staff,laundry.staff,laundry.staff,scidecs_laundry.group_laundry_staff,r,
+access_laundry_staff_manager,laundry.staff,laundry.staff,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_staff_company,laundry.staff company,laundry.staff,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_route_staff,laundry.route,laundry.route,scidecs_laundry.group_laundry_staff,r,
+access_laundry_route_manager,laundry.route,laundry.route,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_route_company,laundry.route company,laundry.route,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_slot_staff,laundry.slot,laundry.slot,scidecs_laundry.group_laundry_staff,r,
+access_laundry_slot_manager,laundry.slot,laundry.slot,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_slot_company,laundry.slot company,laundry.slot,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_package_counter,laundry.package,laundry.package,scidecs_laundry.group_laundry_counter,r,
+access_laundry_package_manager,laundry.package,laundry.package,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_package_company,laundry.package company,laundry.package,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_plan_counter,laundry.plan,laundry.plan,scidecs_laundry.group_laundry_counter,r,
+access_laundry_plan_manager,laundry.plan,laundry.plan,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_plan_company,laundry.plan company,laundry.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_rack_staff,laundry.rack,laundry.rack,scidecs_laundry.group_laundry_staff,r,
+access_laundry_rack_counter,laundry.rack,laundry.rack,scidecs_laundry.group_laundry_counter,crud,
+rule_laundry_rack_company,laundry.rack company,laundry.rack,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_extra_staff,laundry.extra,laundry.extra,scidecs_laundry.group_laundry_staff,r,
+access_laundry_extra_manager,laundry.extra,laundry.extra,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_extra_company,laundry.extra company,laundry.extra,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_defect_staff,laundry.defect,laundry.defect,scidecs_laundry.group_laundry_staff,r,
+access_laundry_defect_counter,laundry.defect,laundry.defect,scidecs_laundry.group_laundry_counter,crud,
+rule_laundry_defect_company,laundry.defect company,laundry.defect,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_customer_counter,laundry.customer,laundry.customer,scidecs_laundry.group_laundry_counter,cru,
+access_laundry_customer_manager,laundry.customer,laundry.customer,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_customer_company,laundry.customer company,laundry.customer,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_order_counter,laundry.order,laundry.order,scidecs_laundry.group_laundry_counter,crud,
+rule_laundry_order_company,laundry.order company,laundry.order,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_order_line_counter,laundry.order.line,laundry.order.line,scidecs_laundry.group_laundry_counter,crud,
+rule_laundry_order_line_company,laundry.order.line company,laundry.order.line,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_piece_staff,laundry.piece,laundry.piece,scidecs_laundry.group_laundry_staff,ru,
+rule_laundry_piece_company,laundry.piece company,laundry.piece,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_photo_staff,laundry.photo,laundry.photo,scidecs_laundry.group_laundry_staff,crud,
+rule_laundry_photo_company,laundry.photo company,laundry.photo,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_move_staff,laundry.move,laundry.move,scidecs_laundry.group_laundry_staff,r,
+rule_laundry_move_company,laundry.move company,laundry.move,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_batch_staff,laundry.batch,laundry.batch,scidecs_laundry.group_laundry_staff,crud,
+rule_laundry_batch_company,laundry.batch company,laundry.batch,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_batch_chemical_staff,laundry.batch.chemical,laundry.batch.chemical,scidecs_laundry.group_laundry_staff,crud,
+rule_laundry_batch_chemical_company,laundry.batch.chemical company,laundry.batch.chemical,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_transfer_staff,laundry.transfer,laundry.transfer,scidecs_laundry.group_laundry_staff,crud,
+rule_laundry_transfer_company,laundry.transfer company,laundry.transfer,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_transfer_line_staff,laundry.transfer.line,laundry.transfer.line,scidecs_laundry.group_laundry_staff,crud,
+rule_laundry_transfer_line_company,laundry.transfer.line company,laundry.transfer.line,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_stop_staff,laundry.stop,laundry.stop,scidecs_laundry.group_laundry_staff,ru,"[('user_id', '=', user.id)]"
+access_laundry_stop_counter,laundry.stop,laundry.stop,scidecs_laundry.group_laundry_counter,crud,
+rule_laundry_stop_company,laundry.stop company,laundry.stop,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_claim_counter,laundry.claim,laundry.claim,scidecs_laundry.group_laundry_counter,crud,
+rule_laundry_claim_company,laundry.claim company,laundry.claim,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_linen_counter,laundry.linen,laundry.linen,scidecs_laundry.group_laundry_counter,r,
+access_laundry_linen_manager,laundry.linen,laundry.linen,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_linen_company,laundry.linen company,laundry.linen,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_monthly_counter,laundry.monthly,laundry.monthly,scidecs_laundry.group_laundry_counter,r,
+access_laundry_monthly_manager,laundry.monthly,laundry.monthly,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_monthly_company,laundry.monthly company,laundry.monthly,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_topup_plan_counter,laundry.topup.plan,laundry.topup.plan,scidecs_laundry.group_laundry_counter,r,
+access_laundry_topup_plan_manager,laundry.topup.plan,laundry.topup.plan,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_topup_plan_company,laundry.topup.plan company,laundry.topup.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_credit_counter,laundry.credit,laundry.credit,scidecs_laundry.group_laundry_counter,r,
+rule_laundry_credit_company,laundry.credit company,laundry.credit,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_credit_use_counter,laundry.credit.use,laundry.credit.use,scidecs_laundry.group_laundry_counter,r,
+rule_laundry_credit_use_company,laundry.credit.use company,laundry.credit.use,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_customer_package_counter,laundry.customer.package,laundry.customer.package,scidecs_laundry.group_laundry_counter,r,
+access_laundry_customer_package_manager,laundry.customer.package,laundry.customer.package,scidecs_laundry.group_laundry_manager,ru,
+rule_laundry_customer_package_company,laundry.customer.package company,laundry.customer.package,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_membership_counter,laundry.membership,laundry.membership,scidecs_laundry.group_laundry_counter,r,
+access_laundry_membership_manager,laundry.membership,laundry.membership,scidecs_laundry.group_laundry_manager,ru,
+rule_laundry_membership_company,laundry.membership company,laundry.membership,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_offer_counter,laundry.offer,laundry.offer,scidecs_laundry.group_laundry_counter,r,
+access_laundry_offer_manager,laundry.offer,laundry.offer,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_offer_company,laundry.offer company,laundry.offer,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_pay_plan_manager,laundry.pay.plan,laundry.pay.plan,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_pay_plan_company,laundry.pay.plan company,laundry.pay.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_pay_rule_manager,laundry.pay.rule,laundry.pay.rule,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_pay_rule_company,laundry.pay.rule company,laundry.pay.rule,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_commission_staff,laundry.commission,laundry.commission,scidecs_laundry.group_laundry_staff,r,"[('user_id', '=', user.id)]"
+access_laundry_commission_manager,laundry.commission,laundry.commission,scidecs_laundry.group_laundry_manager,r,
+rule_laundry_commission_company,laundry.commission company,laundry.commission,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_pay_statement_staff,laundry.pay.statement,laundry.pay.statement,scidecs_laundry.group_laundry_staff,r,"[('staff_id.user_id', '=', user.id), ('state', '!=', 'draft')]"
+access_laundry_pay_statement_manager,laundry.pay.statement,laundry.pay.statement,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_pay_statement_company,laundry.pay.statement company,laundry.pay.statement,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_pay_statement_line_staff,laundry.pay.statement.line,laundry.pay.statement.line,scidecs_laundry.group_laundry_staff,r,"[('statement_id.staff_id.user_id', '=', user.id), ('statement_id.state', '!=', 'draft')]"
+access_laundry_pay_statement_line_manager,laundry.pay.statement.line,laundry.pay.statement.line,scidecs_laundry.group_laundry_manager,crud,
+rule_laundry_pay_statement_line_company,laundry.pay.statement.line company,laundry.pay.statement.line,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_advance_staff,laundry.advance,laundry.advance,scidecs_laundry.group_laundry_staff,r,"[('staff_id.user_id', '=', user.id)]"
+access_laundry_advance_manager,laundry.advance,laundry.advance,scidecs_laundry.group_laundry_manager,r,
+rule_laundry_advance_company,laundry.advance company,laundry.advance,,crud,"[('company_id', 'in', company_ids)]"
+access_laundry_payment_counter,laundry.payment,laundry.payment,scidecs_laundry.group_laundry_counter,crud,
+access_laundry_payment_line_counter,laundry.payment.line,laundry.payment.line,scidecs_laundry.group_laundry_counter,crud,
+access_laundry_topup_counter,laundry.topup,laundry.topup,scidecs_laundry.group_laundry_counter,crud,
+access_laundry_credit_change_manager,laundry.credit.change,laundry.credit.change,scidecs_laundry.group_laundry_manager,crud,
+access_laundry_code_counter,laundry.code,laundry.code,scidecs_laundry.group_laundry_counter,crud,
+access_laundry_staff_payment_manager,laundry.staff.payment,laundry.staff.payment,scidecs_laundry.group_laundry_manager,crud,
+access_laundry_handover_counter,laundry.handover,laundry.handover,scidecs_laundry.group_laundry_counter,crud,
+access_laundry_rewash_staff,laundry.rewash,laundry.rewash,scidecs_laundry.group_laundry_staff,crud,
+access_laundry_split_staff,laundry.split,laundry.split,scidecs_laundry.group_laundry_staff,crud,
+access_laundry_transfer_count_staff,laundry.transfer.count,laundry.transfer.count,scidecs_laundry.group_laundry_staff,crud,
+access_laundry_stop_done_staff,laundry.stop.done,laundry.stop.done,scidecs_laundry.group_laundry_staff,crud,
+access_laundry_stop_failed_staff,laundry.stop.failed,laundry.stop.failed,scidecs_laundry.group_laundry_staff,crud,
+access_laundry_claim_settle_manager,laundry.claim.settle,laundry.claim.settle,scidecs_laundry.group_laundry_manager,crud,
+access_laundry_linen_count_manager,laundry.linen.count,laundry.linen.count,scidecs_laundry.group_laundry_manager,crud,
+access_laundry_linen_count_line_manager,laundry.linen.count.line,laundry.linen.count.line,scidecs_laundry.group_laundry_manager,crud,
+access_account_move_laundry,account.move of orders,account.move,scidecs_laundry.group_laundry_counter,r,"['|', ('laundry_order_id', '!=', False), ('laundry_monthly_id', '!=', False)]"
+access_account_move_line_laundry,account.move.line of orders,account.move.line,scidecs_laundry.group_laundry_counter,r,"['|', ('move_id.laundry_order_id', '!=', False), ('move_id.laundry_monthly_id', '!=', False)]"
+access_account_payment_laundry,account.payment of orders,account.payment,scidecs_laundry.group_laundry_counter,r,"['|', ('laundry_order_id', '!=', False), ('laundry_monthly_id', '!=', False)]"
+access_account_journal_laundry,account.journal of orders,account.journal,scidecs_laundry.group_laundry_counter,r,
