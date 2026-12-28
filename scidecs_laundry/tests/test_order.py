@@ -48,7 +48,7 @@ class TestOrder(LaundryCommon):
         self.assertEqual(self.branch._local(fast.promised_at).date(), today + timedelta(days=1))
         self.assertAlmostEqual(fast.amount_untaxed, 300, 2)
 
-    def test_closed_days_are_skipped(self):
+    def test_closed_days_do_not_count(self):
         day = self.branch._today() + timedelta(days=2)
         self.branch["open_%s" % ("mon", "tue", "wed", "thu", "fri", "sat", "sun")[day.weekday()]] = False
         after = day + timedelta(days=1)
