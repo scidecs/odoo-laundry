@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_branch_list" model="ir.ui.view">
+        <field name="name">laundry.branch.list</field>
+        <field name="model">laundry.branch</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="kind"/><field name="plant_id"/><field name="phone"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_branch_form" model="ir.ui.view">
+        <field name="name">laundry.branch.form</field>
+        <field name="model">laundry.branch</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="Name of the shop or plant"/></h1></div>
+    <group><group><field name="kind" widget="radio"/><field name="plant_id" invisible="kind == 'plant'" options="{'no_create': True}"/><field name="phone"/></group><group><field name="tz"/><field name="open_from" widget="float_time"/><field name="open_to" widget="float_time"/><field name="location_id" groups="stock.group_stock_multi_locations"/></group></group>
+    <notebook>
+        <page string="Prices and Fees" name="prices"><group><group string="Express"><field name="express_percent"/><field name="express_days"/></group><group string="Pickup and Delivery"><field name="delivery_fee"/><field name="free_delivery_from"/></group>
+            <group string="Discounts and Credit"><field name="discount_limit"/><field name="cashback_percent"/><field name="cashback_days" invisible="not cashback_percent"/></group><group string="Taxes"><field name="fee_tax_ids" widget="many2many_tags" options="{'no_create': True}"/></group></group></page>
+        <page string="Claims and Waiting" name="claims"><group><group><field name="claim_times"/></group><group><field name="wait_days"/><field name="storage_free_days"/><field name="storage_fee"/></group></group><group><field name="terms" placeholder="Your terms, printed at the end of the receipt"/></group></page>
+        <page string="Messages" name="messages"><group><field name="ready_text"/><field name="remind_text"/></group><p class="text-muted">The button on an order opens WhatsApp with this text. Someone still has to press send.</p></page>
+        <page string="Open Days" name="days"><group><group><field name="open_mon"/><field name="open_tue"/><field name="open_wed"/><field name="open_thu"/></group><group><field name="open_fri"/><field name="open_sat"/><field name="open_sun"/></group></group></page>
+        <page string="Staff Pay" name="pay"><group><field name="pay_account_id" options="{'no_create': True}"/><field name="pay_journal_id" options="{'no_create': True}"/><field name="pay_rework"/></group></page>
+    </notebook></sheet></form>
+        </field>
+    </record>
+    <record id="action_laundry_branch" model="ir.actions.act_window">
+        <field name="name">Shops and Plants</field><field name="res_model">laundry.branch</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add your shops</p><p>One place can be shop and plant. With several shops, let them send to one plant.</p></field>
+    </record>
+    <record id="view_laundry_stage_list" model="ir.ui.view">
+        <field name="name">laundry.stage.list</field>
+        <field name="model">laundry.stage</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="kind"/><field name="has_loads"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_stage" model="ir.actions.act_window">
+        <field name="name">Stages</field><field name="res_model">laundry.stage</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Stages of the work</p><p>Drag them into the order of your plant. Rename, add or archive as you like.</p></field>
+    </record>
+    <record id="view_laundry_rack_list" model="ir.ui.view">
+        <field name="name">laundry.rack.list</field>
+        <field name="model">laundry.rack</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="company_id" column_invisible="1"/><field name="name"/><field name="branch_id" options="{'no_create': True}"/><field name="piece_count"/><button name="action_print" string="Print Label" type="object"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_rack_form" model="ir.ui.view">
+        <field name="name">laundry.rack.form</field>
+        <field name="model">laundry.rack</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_print" string="Print Label" type="object"/></header><sheet><field name="company_id" invisible="1"/><group><field name="name"/><field name="branch_id" options="{'no_create': True}"/></group><field name="piece_ids" readonly="1"><list><field name="name"/><field name="customer_id"/><field name="garment_id"/><field name="part"/><field name="promised_at"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="action_laundry_rack" model="ir.actions.act_window">
+        <field name="name">Racks</field><field name="res_model">laundry.rack</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Number your racks</p><p>Print a barcode for each. Scan the rack, then the pieces, and the counter knows where they are.</p></field>
+    </record>
+    <record id="view_laundry_service_list" model="ir.ui.view">
+        <field name="name">laundry.service.list</field>
+        <field name="model">laundry.service</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="days"/><field name="stage_ids" widget="many2many_tags"/><field name="tax_ids" widget="many2many_tags" optional="show"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_service_form" model="ir.ui.view">
+        <field name="name">laundry.service.form</field>
+        <field name="model">laundry.service</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="For example: Dry Clean"/></h1></div><group><group><field name="days"/><field name="stage_ids" widget="many2many_tags" options="{'no_create': True}"/></group><group><field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="product_id" groups="account.group_account_invoice,product.group_product_manager"/></group></group>
+    <field name="price_ids"><list editable="bottom"><field name="garment_id"/><field name="unit"/><field name="price"/><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="action_laundry_service" model="ir.actions.act_window">
+        <field name="name">Services</field><field name="res_model">laundry.service</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">What do you do?</p><p>Wash and iron, dry clean, iron only. The price depends on the garment.</p></field>
+    </record>
+    <record id="view_laundry_garment_category_list" model="ir.ui.view">
+        <field name="name">laundry.garment.category.list</field>
+        <field name="model">laundry.garment.category</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_garment_category" model="ir.actions.act_window">
+        <field name="name">Garment Categories</field><field name="res_model">laundry.garment.category</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Group your garments</p><p>They are the tabs on the counter screen.</p></field>
+    </record>
+    <record id="view_laundry_garment_list" model="ir.ui.view">
+        <field name="name">laundry.garment.list</field>
+        <field name="model">laundry.garment</field>
+        <field name="arch" type="xml">
+<list default_order="category_id, sequence, name"><field name="name"/><field name="category_id"/><field name="unit"/><field name="parts" optional="show"/><field name="weight" optional="show"/><field name="linen" optional="hide"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_garment_form" model="ir.ui.view">
+        <field name="name">laundry.garment.form</field>
+        <field name="model">laundry.garment</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><field name="image_128" widget="image" class="oe_avatar"/><div class="oe_title"><h1><field name="name" placeholder="For example: Shirt"/></h1></div>
+    <group><group><field name="category_id"/><field name="unit"/><field name="min_qty" invisible="unit == 'piece'"/><field name="weight" invisible="unit == 'kg'"/></group><group><field name="parts" invisible="one_tag" placeholder="Jacket, Trousers"/><field name="one_tag"/><field name="linen"/><field name="replace_price"/></group></group>
+    <field name="price_ids"><list editable="bottom"><field name="service_id"/><field name="price"/><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="view_laundry_garment_search" model="ir.ui.view">
+        <field name="name">laundry.garment.search</field>
+        <field name="model">laundry.garment</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="category_id"/><group><filter name="by_category" string="Category" context="{'group_by': 'category_id'}"/><filter name="by_unit" string="Priced By" context="{'group_by': 'unit'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_garment" model="ir.actions.act_window">
+        <field name="name">Garments</field><field name="res_model">laundry.garment</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the garments you take</p><p>Priced by the piece, by weight or by area.</p></field>
+    </record>
+    <record id="view_laundry_price_list" model="ir.ui.view">
+        <field name="name">laundry.price.list</field>
+        <field name="model">laundry.price</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="company_id" column_invisible="1"/><field name="garment_id"/><field name="service_id"/><field name="unit"/><field name="price"/><field name="list_id" optional="hide"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_price_search" model="ir.ui.view">
+        <field name="name">laundry.price.search</field>
+        <field name="model">laundry.price</field>
+        <field name="arch" type="xml">
+<search><field name="garment_id"/><field name="service_id"/><group><filter name="by_service" string="Service" context="{'group_by': 'service_id'}"/><filter name="by_garment" string="Garment" context="{'group_by': 'garment_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_price" model="ir.actions.act_window">
+        <field name="name">Prices</field><field name="res_model">laundry.price</field><field name="view_mode">list</field>
+        <field name="domain">[('list_id', '=', False)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No prices yet</p><p>One line for each garment and service.</p></field>
+    </record>
+    <record id="view_laundry_price_list_list" model="ir.ui.view">
+        <field name="name">laundry.price.list.list</field>
+        <field name="model">laundry.price.list</field>
+        <field name="arch" type="xml">
+<list><field name="name"/><field name="discount"/><field name="customer_ids" widget="many2many_tags"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_price_list_form" model="ir.ui.view">
+        <field name="name">laundry.price.list.form</field>
+        <field name="model">laundry.price.list</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="For example: Hotel prices"/></h1></div><group><field name="discount"/></group>
+    <notebook><page string="Prices" name="prices"><field name="line_ids"><list editable="bottom"><field name="garment_id"/><field name="service_id"/><field name="unit"/><field name="price"/><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/></list></field></page>
+    <page string="Customers" name="customers"><field name="customer_ids" readonly="1"><list><field name="name"/><field name="phone"/></list></field></page></notebook></sheet></form>
+        </field>
+    </record>
+    <record id="action_laundry_price_list" model="ir.actions.act_window">
+        <field name="name">Price Agreements</field><field name="res_model">laundry.price.list</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Prices for business customers</p><p>What is not on an agreement costs the normal price, less the percentage you set.</p></field>
+    </record>
+    <record id="view_laundry_extra_list" model="ir.ui.view">
+        <field name="name">laundry.extra.list</field>
+        <field name="model">laundry.extra</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="price"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_extra" model="ir.actions.act_window">
+        <field name="name">Extras</field><field name="res_model">laundry.extra</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Starch, hanger, fold</p><p>Wishes the counter can tap, with or without a price.</p></field>
+    </record>
+    <record id="view_laundry_defect_list" model="ir.ui.view">
+        <field name="name">laundry.defect.list</field>
+        <field name="model">laundry.defect</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="color" widget="color_picker"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_defect" model="ir.actions.act_window">
+        <field name="name">Conditions</field><field name="res_model">laundry.defect</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Stain, tear, missing button</p><p>What you note before the work starts. It is printed on the receipt.</p></field>
+    </record>
+    <record id="view_laundry_machine_list" model="ir.ui.view">
+        <field name="name">laundry.machine.list</field>
+        <field name="model">laundry.machine</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="company_id" column_invisible="1"/><field name="sequence" widget="handle"/><field name="name"/><field name="kind"/><field name="capacity"/><field name="branch_id" options="{'no_create': True}"/><field name="running_id" optional="show"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_machine" model="ir.actions.act_window">
+        <field name="name">Machines</field><field name="res_model">laundry.machine</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add your machines</p><p>With the weight each one holds.</p></field>
+    </record>
+    <record id="view_laundry_program_list" model="ir.ui.view">
+        <field name="name">laundry.program.list</field>
+        <field name="model">laundry.program</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="stage_id"/><field name="minutes"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_program_form" model="ir.ui.view">
+        <field name="name">laundry.program.form</field>
+        <field name="model">laundry.program</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="For example: White, 60 degrees"/></h1></div><group><field name="stage_id" options="{'no_create': True}"/><field name="minutes"/></group>
+    <field name="chemical_ids"><list editable="bottom"><field name="product_id"/><field name="per_load"/><field name="per_kg"/><field name="unit_name"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="action_laundry_program" model="ir.actions.act_window">
+        <field name="name">Programs</field><field name="res_model">laundry.program</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Washing and cleaning programs</p><p>With the chemicals each load takes from stock.</p></field>
+    </record>
+    <record id="view_laundry_route_list" model="ir.ui.view">
+        <field name="name">laundry.route.list</field>
+        <field name="model">laundry.route</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="company_id" column_invisible="1"/><field name="sequence" widget="handle"/><field name="name"/><field name="staff_id"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_route" model="ir.actions.act_window">
+        <field name="name">Routes</field><field name="res_model">laundry.route</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Name your routes</p><p>For example by area, with the usual driver.</p></field>
+    </record>
+    <record id="view_laundry_slot_list" model="ir.ui.view">
+        <field name="name">laundry.slot.list</field>
+        <field name="model">laundry.slot</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="hour_from" widget="float_time"/><field name="hour_to" widget="float_time"/><field name="max_stops"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_slot" model="ir.actions.act_window">
+        <field name="name">Time Slots</field><field name="res_model">laundry.slot</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Time slots for pickup and delivery</p><p>A full slot takes no more stops.</p></field>
+    </record>
+</odoo>

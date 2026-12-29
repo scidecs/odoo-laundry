@@ -1,0 +1,37 @@
+.o_laundry_counter, .o_laundry_scan {
+    background: var(--o-webclient-background-color, #f8f9fa);
+    .o_laundry_in { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
+    .o_laundry_find { min-width: 260px; }
+    .o_laundry_field { flex: 1 1 180px; width: auto; }
+    .o_laundry_narrow { max-width: 860px; }
+    .o_laundry_card { background: var(--o-view-background-color, #fff); border: 1px solid var(--border-color, #dee2e6); border-radius: 6px; color: inherit; }
+    .o_laundry_people { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(#{"min(100%, 360px)"}, 1fr)); align-items: start; }
+    .o_laundry_name { font-size: 1.25rem; font-weight: 600; color: inherit; }
+    .o_laundry_notes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; span { background: #fdf0cf; color: #5c4300; border-radius: 4px; padding: 2px 8px; } .o_laundry_red { background: #f9d9d5; color: #7d1f14; } }
+    .o_laundry_numbers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); button { text-align: left; padding: 14px 16px; b { display: block; font-size: 1.7rem; line-height: 1.15; font-weight: 600; } } }
+    .o_laundry_two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 340px)"}, 1fr)); align-items: start; }
+    .o_laundry_wide { @media (min-width: 992px) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+    .o_laundry_line { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: transparent; color: inherit; border: 0; border-top: 1px solid var(--border-color, #e9ecef); padding: 10px 0; }
+    .o_laundry_no { flex: 0 0 auto; min-width: 66px; }
+    .o_laundry_name + .o_laundry_line, .o_laundry_notes + .o_laundry_line { margin-top: 8px; }
+    .o_laundry_state { background: #dfe7f2; color: #1c3a5e; border-radius: 4px; padding: 2px 10px; font-weight: 600; white-space: nowrap; }
+    .o_laundry_ready, .o_laundry_delivered { background: #d5efdf; color: #0f5130; }
+    .o_laundry_part { background: #fdf0cf; color: #5c4300; }
+    .o_laundry_late, .o_laundry_cancelled { background: #f9d9d5; color: #7d1f14; }
+    .o_laundry_take { display: grid; gap: 16px; align-items: start; @media (min-width: 992px) { grid-template-columns: minmax(0, 1fr) 420px; } }
+    .o_laundry_tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .o_laundry_cats { gap: 0 20px; border-bottom: 1px solid var(--border-color, #dee2e6); button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; color: inherit; } .o_laundry_on { border-bottom-color: var(--primary, #714b67); font-weight: 600; } }
+    .o_laundry_grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); button { min-height: 92px; padding: 12px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; &:hover { border-color: var(--primary, #714b67); } } img { width: 48px; height: 48px; object-fit: contain; } b { font-size: 1.05rem; } }
+    .o_laundry_other { font-size: .85rem; }
+    .o_laundry_cart { padding: 16px; @media (min-width: 992px) { position: sticky; top: 16px; } }
+    .o_laundry_item { border-top: 1px solid var(--border-color, #e9ecef); padding: 10px 0; }
+    .o_laundry_plain { background: none; border: 0; padding: 0; text-align: left; color: inherit; }
+    .o_laundry_step { width: 38px; padding-left: 0; padding-right: 0; }
+    .o_laundry_count { width: 58px; text-align: center; appearance: textfield; padding-left: 4px; padding-right: 4px; &::-webkit-inner-spin-button { display: none; } }
+    .o_laundry_size { width: 96px; }
+    .o_laundry_amount { min-width: 72px; text-align: right; }
+    .o_laundry_chips { display: flex; flex-wrap: wrap; gap: 6px; button { border: 1px solid var(--border-color, #ced4da); background: transparent; color: inherit; border-radius: 4px; padding: 6px 12px; } .o_laundry_on { background: var(--primary, #714b67); border-color: var(--primary, #714b67); color: #fff; } }
+    .o_laundry_total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border-color, #dee2e6); margin-top: 10px; padding: 10px 0; b { font-size: 1.5rem; } }
+    .o_laundry_photo { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+    .min-w-0 { min-width: 0; }
+}
