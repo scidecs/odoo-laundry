@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="scidecs_laundry.Counter">
+        <div class="o_laundry_counter h-100 overflow-auto">
+            <t t-if="this.state.data">
+                <div t-if="!this.state.data.has_prices" class="text-center p-5 mx-auto" style="max-width: 560px;">
+                    <img src="/scidecs_laundry/static/description/icon.png" alt="" class="mb-3 mx-auto d-block" style="width: 72px;"/>
+                    <t t-if="this.state.data.manager">
+                        <h2>Start with your price list</h2>
+                        <p class="text-muted">Load common garments, services, extras and example prices, then change them to yours. Or add your own under Settings.</p>
+                        <button class="btn btn-primary btn-lg" t-on-click="() => this.starter()">Load Starter List</button>
+                    </t>
+                    <t t-else=""><h2>Nothing to show yet</h2><p class="text-muted">Ask a laundry manager to add garments and prices.</p></t>
+                </div>
+                <div t-elif="this.state.page === 'home'" class="o_laundry_in">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <div class="o_laundry_find flex-grow-1"><input type="search" class="form-control form-control-lg" placeholder="Phone number or name, or scan a receipt or tag" aria-label="Find a customer or an order" autocomplete="off" t-att-value="this.state.text" t-on-input="(ev) => this.type(ev)" t-on-keydown="(ev) => this.key(ev)"/></div>
+                        <button class="btn btn-primary btn-lg" t-on-click="() => this.addCustomer()">New Customer</button>
+                        <select t-if="this.state.data.branches.length gt 1" class="form-select form-select-lg w-auto" aria-label="Shop" t-on-change="(ev) => this.pickBranch(ev)"><t t-foreach="this.state.data.branches" t-as="b" t-key="b.id"><option t-att-value="b.id" t-att-selected="b.id === this.state.data.branch_id" t-out="b.name"/></t></select>
+                    </div>
+                    <div t-if="this.state.adding" class="o_laundry_card p-3 mb-4 o_laundry_narrow">
+                        <h3 class="h5">New Customer</h3>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input type="text" class="form-control o_laundry_field" placeholder="Name" aria-label="Name" t-att-value="this.state.name" t-on-input="(ev) => this.set('name', ev)"/>
+                            <input type="tel" class="form-control o_laundry_field" placeholder="Phone with country code" aria-label="Phone" t-att-value="this.state.phone" t-on-input="(ev) => this.set('phone', ev)"/>
+                            <button class="btn btn-primary" t-on-click="() => this.saveCustomer()">Save and Take Order</button><button class="btn btn-secondary" t-on-click="() => this.clear()">Close</button>
+                        </div>
+                    </div>
+                    <div t-if="this.state.found" class="mb-4">
+                        <div t-if="!this.state.found.customers.length and !this.state.found.orders.length" class="o_laundry_card p-4">Nobody found. <button class="btn btn-link p-0 align-baseline" t-on-click="() => this.addCustomer()">Add a new customer</button></div>
+                        <div class="o_laundry_people">
+                            <t t-foreach="this.state.found.orders" t-as="o" t-key="o.id"><button class="o_laundry_card p-3 text-start" t-on-click="() => this.show(o.id)"><b class="fs-5" t-out="o.name"/><div t-out="o.customer"/><small class="text-muted"><t t-out="o.status"/>, <t t-out="this.countText(o.pieces)"/></small></button></t>
+                            <t t-foreach="this.state.found.customers" t-as="c" t-key="c.id">
+                                <div class="o_laundry_card p-3">
+                                    <div class="d-flex align-items-start gap-2"><div class="flex-grow-1 min-w-0"><a href="#" class="o_laundry_name" t-on-click.prevent="() => this.openForm('laundry.customer', c.id)" t-out="c.name"/><div class="text-muted" t-out="c.phone"/></div><button class="btn btn-primary" t-on-click="() => this.take(c)">New Order</button></div>
+                                    <div class="o_laundry_notes"><span t-if="c.monthly">Monthly invoice</span><span t-if="c.credit">Credit <t t-out="c.credit"/></span><span t-if="c.owes" class="o_laundry_red">Owes <t t-out="c.owes"/></span><span t-if="c.plan" t-out="c.plan"/><t t-foreach="c.packages" t-as="p" t-key="p"><span t-out="p"/></t><span t-if="c.note" t-out="c.note"/></div>
+                                    <t t-foreach="c.orders" t-as="o" t-key="o.id"><button class="o_laundry_line" t-on-click="() => this.show(o.id)"><b t-out="o.name"/><span class="flex-grow-1 min-w-0"><t t-out="this.countText(o.pieces)"/><t t-if="o.racks">, rack <t t-out="o.racks"/></t></span><span t-attf-class="o_laundry_state o_laundry_{{o.state}}" t-out="o.status"/></button></t>
+                                </div>
+                            </t>
+                        </div>
+                        <button class="btn btn-link px-0 mt-2" t-on-click="() => this.clear()">Clear</button>
+                    </div>
+                    <div t-if="!this.state.found" class="o_laundry_numbers mb-4"><t t-foreach="this.state.data.stats" t-as="s" t-key="s.key"><button class="o_laundry_card" t-on-click="() => this.openList(s.key)"><b t-attf-class="{{s.count and (s.key === 'late' or s.key === 'missing') ? 'text-danger' : ''}}" t-out="s.count"/><span t-out="s.label"/></button></t></div>
+                    <div t-if="!this.state.found" class="o_laundry_two">
+                        <div class="o_laundry_card p-3"><h3 class="h5 mb-2">Next to Finish</h3>
+                            <p t-if="!this.state.data.soon.length" class="text-muted mb-0">Nothing in work.</p>
+                            <t t-foreach="this.state.data.soon" t-as="o" t-key="o.id"><button class="o_laundry_line" t-on-click="() => this.show(o.id)"><b class="o_laundry_no" t-out="o.name"/><span class="flex-grow-1 min-w-0"><span class="d-block fw-bold" t-out="o.customer"/><small class="text-muted"><t t-out="this.countText(o.pieces)"/><t t-if="o.progress">: <t t-out="o.progress"/></t></small></span><span class="text-end" t-attf-class="{{o.late ? 'text-danger fw-bold' : ''}}"><span class="d-block text-nowrap" t-out="o.promised"/><small t-if="o.late">Late</small><small t-elif="o.express" class="fw-bold">Express</small></span></button></t>
+                        </div>
+                        <div class="o_laundry_card p-3"><h3 class="h5 mb-2">Ready to Hand Over</h3>
+                            <p t-if="!this.state.data.ready.length" class="text-muted mb-0">Nothing ready yet.</p>
+                            <t t-foreach="this.state.data.ready" t-as="o" t-key="o.id"><button class="o_laundry_line" t-on-click="() => this.show(o.id)"><b class="o_laundry_no" t-out="o.name"/><span class="flex-grow-1 min-w-0"><span class="d-block fw-bold" t-out="o.customer"/><small class="text-muted"><t t-out="this.countText(o.pieces)"/><t t-if="o.racks">, rack <t t-out="o.racks"/></t></small></span><span class="text-end"><t t-if="o.open">To pay <b t-out="o.balance"/></t></span></button></t>
+                        </div>
+                    </div>
+                </div>
+
+                <div t-elif="this.state.page === 'take'" class="o_laundry_in">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3"><button class="btn btn-secondary" t-on-click="() => this.home()">Back</button><div class="flex-grow-1 min-w-0"><b class="fs-4" t-out="this.state.customer.name"/><span class="text-muted ms-2" t-out="this.state.customer.phone"/></div></div>
+                    <div class="o_laundry_notes mb-3"><span t-if="this.state.customer.note" t-out="this.state.customer.note"/><span t-if="this.state.customer.credit">Credit <t t-out="this.state.customer.credit"/></span><span t-if="this.state.customer.owes" class="o_laundry_red">Owes <t t-out="this.state.customer.owes"/></span><t t-foreach="this.state.customer.packages" t-as="p" t-key="p"><span t-out="p"/></t></div>
+                    <div class="o_laundry_take">
+                        <div>
+                            <div class="o_laundry_tabs mb-2" role="group" aria-label="Service"><t t-foreach="this.state.catalog.services" t-as="s" t-key="s.id"><button class="btn" t-attf-class="{{s.id === this.state.service ? 'btn-primary' : 'btn-secondary'}}" t-on-click="() => this.pick('service', s.id)" t-out="s.name"/></t></div>
+                            <div class="o_laundry_tabs o_laundry_cats mb-3" role="group" aria-label="Category"><t t-foreach="this.state.catalog.categories" t-as="c" t-key="c.id"><button t-attf-class="{{c.id === this.state.category ? 'o_laundry_on' : ''}}" t-on-click="() => this.pick('category', c.id)" t-out="c.name"/></t></div>
+                            <div class="o_laundry_grid"><t t-foreach="this.garments()" t-as="g" t-key="g.id"><button class="o_laundry_card" t-on-click="() => this.add(g)"><img t-if="g.image" alt="" t-attf-src="/web/image/laundry.garment/{{g.id}}/image_128"/><b t-out="g.name"/><span t-if="this.serviceFor(g) !== this.state.service" class="o_laundry_other" t-out="this.serviceName(this.serviceFor(g))"/><span class="text-muted" t-out="this.priceText(g)"/></button></t></div>
+                        </div>
+                        <div class="o_laundry_card o_laundry_cart">
+                            <h3 class="h5 mb-2">Order</h3>
+                            <p t-if="!this.state.items.length" class="text-muted">Tap the garments.</p>
+                            <t t-foreach="this.state.items" t-as="item" t-key="item_index">
+                                <div class="o_laundry_item">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button class="o_laundry_plain flex-grow-1 min-w-0" t-on-click="() => this.openItem(item_index)"><b class="d-block" t-out="this.garment(item.garment_id).name"/><small class="text-muted"><t t-out="this.serviceName(item.service_id)"/><t t-if="item.extra_ids.length">, <t t-out="this.extraNames(item)"/></t></small></button>
+                                        <button class="btn btn-secondary o_laundry_step" aria-label="One less" t-on-click="() => this.more(item, -1)">-</button>
+                                        <input type="number" min="1" class="form-control o_laundry_count" aria-label="Pieces" t-att-value="item.pieces" t-on-change="(ev) => this.setItem(item, 'pieces', ev)"/>
+                                        <button class="btn btn-secondary o_laundry_step" aria-label="One more" t-on-click="() => this.more(item, 1)">+</button>
+                                        <span class="o_laundry_amount" t-out="this.state.quote and this.state.quote.lines ? this.state.quote.lines[item_index] || '' : ''"/>
+                                    </div>
+                                    <div t-if="this.isKg(item)" class="d-flex align-items-center gap-2 mt-2"><label class="flex-grow-1">Weight in kg</label><input type="number" step="0.01" min="0" class="form-control o_laundry_size" aria-label="Weight in kg" t-att-value="item.weight" t-on-change="(ev) => this.setItem(item, 'weight', ev)"/></div>
+                                    <div t-if="this.isArea(item)" class="d-flex align-items-center gap-2 mt-2"><label class="flex-grow-1">Size of one (<t t-out="this.garment(item.garment_id).unit === 'sqm' ? 'm' : 'ft'"/>)</label><input type="number" step="0.01" min="0" class="form-control o_laundry_size" placeholder="Width" aria-label="Width" t-att-value="item.width" t-on-change="(ev) => this.setItem(item, 'width', ev)"/><span>x</span><input type="number" step="0.01" min="0" class="form-control o_laundry_size" placeholder="Length" aria-label="Length" t-att-value="item.length" t-on-change="(ev) => this.setItem(item, 'length', ev)"/></div>
+                                    <div t-if="this.state.open === item_index" class="mt-2">
+                                        <select class="form-select mb-2" aria-label="Service" t-on-change="(ev) => this.setService(item, ev)"><t t-foreach="this.state.catalog.services" t-as="s" t-key="s.id"><option t-att-value="s.id" t-att-selected="s.id === item.service_id" t-att-disabled="this.garment(item.garment_id).prices[s.id] === undefined" t-out="s.name"/></t></select>
+                                        <div class="o_laundry_chips"><t t-foreach="this.state.catalog.extras" t-as="e" t-key="e.id"><button t-attf-class="{{item.extra_ids.includes(e.id) ? 'o_laundry_on' : ''}}" t-on-click="() => this.toggle(item.extra_ids, e.id)"><t t-out="e.name"/><t t-if="e.price"> +<t t-out="e.price"/></t></button></t></div>
+                                        <button class="btn btn-link px-0 text-danger" t-on-click="() => this.remove(item_index)">Remove</button>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-if="this.state.items.length">
+                                <label class="d-flex align-items-center gap-2 py-2"><input type="checkbox" class="form-check-input m-0" t-att-checked="this.state.express" t-on-change="(ev) => this.setExpress(ev)"/><b>Express</b><span t-if="this.state.catalog.express" class="text-muted">+<t t-out="this.state.catalog.express"/>%</span></label>
+                                <div class="d-flex align-items-center gap-2 mb-2"><label class="text-nowrap">Ready by</label><input type="datetime-local" class="form-control" aria-label="Ready by" t-att-value="this.state.promised" t-on-change="(ev) => this.setPromised(ev)"/></div>
+                                <input type="text" class="form-control mb-2" placeholder="Instructions" aria-label="Instructions" t-att-value="this.state.note" t-on-input="(ev) => this.set('note', ev)"/>
+                                <div t-if="this.todo()" class="text-danger" t-out="this.todo()"/>
+                                <t t-if="this.state.quote"><div t-if="this.state.quote.error" class="text-danger" t-out="this.state.quote.error"/>
+                                    <t t-else=""><div t-if="this.state.quote.off" class="d-flex justify-content-between"><span>Saved<t t-if="this.state.quote.why">, <t t-out="this.state.quote.why"/></t></span><span t-out="this.state.quote.off"/></div><div t-if="this.state.quote.tax" class="d-flex justify-content-between text-muted"><span>Tax in the total</span><span t-out="this.state.quote.tax"/></div><div t-if="this.state.quote.covered" class="text-success">A package is used.</div></t></t>
+                            </div>
+                            <div class="o_laundry_total"><span><t t-out="this.countText(this.pieces())"/></span><b t-out="this.state.quote and this.state.quote.total ? this.state.quote.total : ''"/></div>
+                            <button class="btn btn-primary btn-lg w-100" t-att-disabled="!this.state.items.length or this.state.busy" t-on-click="() => this.receive()">Receive</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div t-else="" class="o_laundry_in">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3"><button class="btn btn-secondary" t-on-click="() => this.home()">Back</button><b class="fs-4" t-out="this.state.order.name"/><span t-attf-class="o_laundry_state o_laundry_{{this.state.order.state}}" t-out="this.state.order.status"/><span t-if="this.state.order.late" class="o_laundry_state o_laundry_late">Late</span><span class="flex-grow-1"/><button class="btn btn-secondary" t-on-click="() => this.openForm('laundry.order', this.state.order.id)">Open Full Order</button></div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button t-if="this.state.order.can_deliver" class="btn btn-primary" t-on-click="() => this.run('action_deliver')">Hand Over</button>
+                        <button t-if="this.state.order.can_pay" t-attf-class="btn {{this.state.order.can_deliver ? 'btn-secondary' : 'btn-primary'}}" t-on-click="() => this.run('action_pay')">Take Payment</button>
+                        <button t-if="this.state.order.has_credit" class="btn btn-secondary" t-on-click="() => this.useCredit()">Use Credit</button>
+                        <button class="btn btn-secondary" t-on-click="() => this.run('action_print_receipt')">Print Receipt</button>
+                        <button t-if="this.state.order.tags.length" class="btn btn-secondary" t-on-click="() => this.run('action_print_tags')">Print Tags</button>
+                        <button t-if="this.state.order.all_ready" class="btn btn-secondary" t-on-click="() => this.run('action_whatsapp_ready')">Tell Customer</button>
+                        <button t-if="['work', 'ready', 'part'].includes(this.state.order.state)" class="btn btn-secondary" t-on-click="() => this.run('action_plan_delivery')">Plan Delivery</button>
+                        <button class="btn btn-secondary" t-on-click="() => this.takeAgain()">Another Order</button>
+                    </div>
+                    <div class="o_laundry_two o_laundry_wide">
+                        <div class="o_laundry_card p-3" t-if="this.state.order.tags.length"><h3 class="h5 mb-1">Tags</h3><p class="text-muted mb-2">Tap a tag to note colour, stains or damage before the work starts.</p>
+                            <t t-foreach="this.state.order.tags" t-as="tag" t-key="tag.id">
+                                <div class="o_laundry_tag">
+                                    <button class="o_laundry_line" t-on-click="() => this.openTag(tag)"><b class="o_laundry_no" t-out="tag.code"/><span class="flex-grow-1 min-w-0"><span class="d-block fw-bold" t-out="tag.what"/><small class="text-muted"><t t-out="tag.service"/><t t-if="tag.defect_ids.length">, <span class="text-danger" t-out="this.defectNames(tag)"/></t><t t-if="tag.photos.length">, <t t-out="tag.photos.length"/> photos</t></small></span><small class="text-end" t-out="tag.where"/></button>
+                                    <div t-if="this.state.tag === tag.id" class="pb-3">
+                                        <div class="d-flex flex-wrap gap-2 mb-2"><input type="text" class="form-control o_laundry_field" placeholder="Colour" aria-label="Colour" t-att-value="tag.color" t-on-change="(ev) => this.setTag(tag, 'color', ev)"/><input type="text" class="form-control o_laundry_field" placeholder="Brand" aria-label="Brand" t-att-value="tag.brand" t-on-change="(ev) => this.setTag(tag, 'brand', ev)"/><input type="text" class="form-control o_laundry_field" placeholder="Remark" aria-label="Remark" t-att-value="tag.note" t-on-change="(ev) => this.setTag(tag, 'note', ev)"/></div>
+                                        <div class="o_laundry_chips mb-2"><t t-foreach="this.state.order.defects" t-as="d" t-key="d.id"><button t-attf-class="{{tag.defect_ids.includes(d.id) ? 'o_laundry_on' : ''}}" t-on-click="() => this.setDefect(tag, d.id)" t-out="d.name"/></t></div>
+                                        <div class="d-flex flex-wrap align-items-center gap-2"><t t-foreach="tag.photos" t-as="photo" t-key="photo"><a t-attf-href="/web/image/laundry.photo/{{photo}}/image" target="_blank"><img class="o_laundry_photo" alt="Photo of the piece" t-attf-src="/web/image/laundry.photo/{{photo}}/image/160x160"/></a></t><label class="btn btn-secondary m-0">Add Photo<input type="file" accept="image/*" capture="environment" class="d-none" t-on-change="(ev) => this.addPhoto(tag, ev)"/></label></div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="o_laundry_card p-3">
+                            <b class="fs-5 d-block" t-out="this.state.order.customer"/><div class="text-muted" t-out="this.state.order.phone"/>
+                            <div t-if="this.state.order.promised" class="mt-1">Ready by <b t-out="this.state.order.promised"/><t t-if="this.state.order.express"> (Express)</t></div><div t-if="this.state.order.racks">Rack <b t-out="this.state.order.racks"/></div><div t-if="this.state.order.note" class="mt-1" t-out="this.state.order.note"/>
+                            <div class="mt-3"><t t-foreach="this.state.order.lines" t-as="line" t-key="line.id"><div class="o_laundry_line"><span class="flex-grow-1 min-w-0"><t t-out="line.name"/><small class="d-block text-muted"><t t-if="line.unit and line.unit !== 'piece'"><t t-out="line.quantity"/> <t t-out="{ kg: 'kg', sqm: 'm2', sqft: 'sq ft' }[line.unit]"/>, </t><t t-out="this.countText(line.pieces)"/><t t-if="line.extras">, <t t-out="line.extras"/></t></small></span><span t-out="line.total"/></div></t></div>
+                            <div t-if="this.state.order.off" class="text-muted mt-2">Includes: <t t-out="this.state.order.off"/></div>
+                            <div class="o_laundry_total"><span>Total</span><b t-out="this.state.order.total"/></div>
+                            <div t-if="this.state.order.monthly" class="text-muted">Goes on the monthly invoice.</div>
+                            <t t-else=""><div t-if="this.state.order.paid" class="d-flex justify-content-between"><span>Paid</span><span t-out="this.state.order.paid"/></div><div class="d-flex justify-content-between fw-bold"><span>To pay</span><span t-out="this.state.order.balance"/></div></t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
