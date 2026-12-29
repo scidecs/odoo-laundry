@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_package_list" model="ir.ui.view">
+        <field name="name">laundry.package.list</field>
+        <field name="model">laundry.package</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="quantity"/><field name="unit"/><field name="valid_days"/><field name="price"/><field name="each"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_package_form" model="ir.ui.view">
+        <field name="name">laundry.package.form</field>
+        <field name="model">laundry.package</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="For example: 60 pieces a month"/></h1></div><group><group><field name="unit"/><field name="quantity"/><field name="valid_days"/><field name="price"/><field name="each"/></group><group><field name="service_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/></group></group><field name="description" placeholder="Shown to your team only"/></sheet></form>
+        </field>
+    </record>
+    <record id="action_laundry_package" model="ir.actions.act_window">
+        <field name="name">Packages</field><field name="res_model">laundry.package</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Sell pieces or kilograms in advance</p><p>For example 60 pieces a month. The counter uses them by itself.</p></field>
+    </record>
+    <record id="view_laundry_customer_package_list" model="ir.ui.view">
+        <field name="name">laundry.customer.package.list</field>
+        <field name="model">laundry.customer.package</field>
+        <field name="arch" type="xml">
+<list create="false" edit="false" delete="false"><field name="customer_id"/><field name="package_id"/><field name="date"/><field name="expiry"/><field name="quantity"/><field name="left"/><field name="state" widget="badge" decoration-success="state == 'active'"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_customer_package_form" model="ir.ui.view">
+        <field name="name">laundry.customer.package.form</field>
+        <field name="model">laundry.customer.package</field>
+        <field name="arch" type="xml">
+<form create="false" delete="false"><sheet><field name="company_id" invisible="1"/><group><group><field name="customer_id"/><field name="package_id"/><field name="order_id"/></group><group><field name="date"/><field name="expiry"/><field name="quantity"/><field name="left"/><field name="state"/></group></group><field name="use_ids"><list><field name="date"/><field name="order_id"/><field name="name"/><field name="package_qty" sum="Used"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="view_laundry_customer_package_search" model="ir.ui.view">
+        <field name="name">laundry.customer.package.search</field>
+        <field name="model">laundry.customer.package</field>
+        <field name="arch" type="xml">
+<search><field name="customer_id"/><field name="package_id"/><filter name="left" string="Something Left" domain="[('left', '&gt;', 0), ('cancelled', '=', False)]"/><group><filter name="by_package" string="Package" context="{'group_by': 'package_id'}"/><filter name="by_expiry_month" string="Ends In" context="{'group_by': 'expiry:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_customer_package" model="ir.actions.act_window">
+        <field name="name">Packages Sold</field><field name="res_model">laundry.customer.package</field><field name="view_mode">list,form</field>
+        <field name="context">{'search_default_left': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No packages sold</p><p>Sell one on an order: Add a package.</p></field>
+    </record>
+    <record id="view_laundry_plan_list" model="ir.ui.view">
+        <field name="name">laundry.plan.list</field>
+        <field name="model">laundry.plan</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="months"/><field name="discount"/><field name="free_express"/><field name="free_delivery"/><field name="price"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_plan_form" model="ir.ui.view">
+        <field name="name">laundry.plan.form</field>
+        <field name="model">laundry.plan</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="For example: Gold"/></h1></div><group><group><field name="months"/><field name="price"/><field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/></group><group><field name="discount"/><field name="free_express"/><field name="free_delivery"/></group></group><field name="description" placeholder="Shown to your team only"/></sheet></form>
+        </field>
+    </record>
+    <record id="action_laundry_plan" model="ir.actions.act_window">
+        <field name="name">Member Plans</field><field name="res_model">laundry.plan</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">A plan for regular customers</p><p>A lower price, free express or free delivery for some months.</p></field>
+    </record>
+    <record id="view_laundry_offer_list" model="ir.ui.view">
+        <field name="name">laundry.offer.list</field>
+        <field name="model">laundry.offer</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="kind"/><field name="value"/><field name="scope"/><field name="who"/><field name="code"/><field name="date_to"/><field name="used_count"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_offer_form" model="ir.ui.view">
+        <field name="name">laundry.offer.form</field>
+        <field name="model">laundry.offer</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="For example: 5 shirts for the price of 4"/></h1></div>
+    <group><group><field name="kind"/><field name="value" invisible="kind == 'buy_get'"/><field name="buy_qty" invisible="kind != 'buy_get'"/><field name="get_qty" invisible="kind != 'buy_get'"/><field name="code"/></group><group><field name="scope"/><field name="service_ids" invisible="scope not in ('all', 'services')" widget="many2many_tags" options="{'no_create': True}"/><field name="category_ids" invisible="scope not in ('all', 'services')" widget="many2many_tags" options="{'no_create': True}"/><field name="garment_ids" invisible="scope not in ('all', 'services')" widget="many2many_tags" options="{'no_create': True}"/></group></group>
+    <notebook><page string="Who" name="who"><group><group><field name="who"/><field name="lapsed_days" invisible="who != 'lapsed'"/><field name="with_member"/></group><group><field name="min_amount"/><field name="min_pieces"/><field name="limit_total"/><field name="limit_member"/></group></group></page>
+    <page string="When" name="when"><group><group><field name="date_from"/><field name="date_to"/><field name="hour_from" widget="float_time"/><field name="hour_to" widget="float_time"/><field name="branch_ids" widget="many2many_tags" options="{'no_create': True}"/></group><group><field name="on_mon"/><field name="on_tue"/><field name="on_wed"/><field name="on_thu"/><field name="on_fri"/><field name="on_sat"/><field name="on_sun"/></group></group></page></notebook></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="action_laundry_offer" model="ir.actions.act_window">
+        <field name="name">Offers</field><field name="res_model">laundry.offer</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add an offer</p><p>Offers without a code apply by themselves. The best one for the customer wins.</p></field>
+    </record>
+    <record id="view_laundry_topup_plan_list" model="ir.ui.view">
+        <field name="name">laundry.topup.plan.list</field>
+        <field name="model">laundry.topup.plan</field>
+        <field name="arch" type="xml">
+<list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="pay"/><field name="bonus"/><field name="bonus_days"/><field name="total"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_laundry_topup_plan" model="ir.actions.act_window">
+        <field name="name">Top-up Plans</field><field name="res_model">laundry.topup.plan</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Pay 5,000, spend 6,000</p><p>What the customer pays never expires. The extra credit can.</p></field>
+    </record>
+    <record id="view_laundry_credit_list" model="ir.ui.view">
+        <field name="name">laundry.credit.list</field>
+        <field name="model">laundry.credit</field>
+        <field name="arch" type="xml">
+<list create="false" edit="false" delete="false"><field name="date"/><field name="customer_id"/><field name="name"/><field name="kind" widget="badge" decoration-success="kind == 'paid'" decoration-info="kind == 'bonus'"/><field name="amount" sum="Total"/><field name="left" sum="Left"/><field name="expiry"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_credit_form" model="ir.ui.view">
+        <field name="name">laundry.credit.form</field>
+        <field name="model">laundry.credit</field>
+        <field name="arch" type="xml">
+<form create="false" edit="false" delete="false"><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><div class="oe_title"><h1><field name="name"/></h1></div><group><group><field name="customer_id"/><field name="kind"/><field name="reason"/><field name="staff_id"/></group><group><field name="date"/><field name="expiry"/><field name="amount"/><field name="left"/><field name="payment_id"/></group></group><field name="use_ids"><list><field name="why"/><field name="order_id"/><field name="used_by_id"/><field name="amount"/><field name="currency_id" column_invisible="1"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="view_laundry_credit_search" model="ir.ui.view">
+        <field name="name">laundry.credit.search</field>
+        <field name="model">laundry.credit</field>
+        <field name="arch" type="xml">
+<search><field name="customer_id"/><field name="name"/><filter name="open" string="Available" domain="[('state', '=', 'open')]"/><filter name="paid" string="Paid" domain="[('kind', '=', 'paid')]"/><filter name="bonus" string="Extra" domain="[('kind', '=', 'bonus')]"/><group><filter name="by_customer" string="Customer" context="{'group_by': 'customer_id'}"/><filter name="by_kind" string="Type" context="{'group_by': 'kind'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_credit" model="ir.actions.act_window">
+        <field name="name">Customer Credit</field><field name="res_model">laundry.credit</field><field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No credit yet</p><p>Open a customer and press Add Credit.</p></field>
+    </record>
+</odoo>

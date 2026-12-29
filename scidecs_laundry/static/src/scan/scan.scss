@@ -1,0 +1,8 @@
+.o_laundry_scan {
+    .o_laundry_in { max-width: 860px; }
+    .o_laundry_chips button { min-height: 44px; }
+    .o_laundry_result { padding: 14px 16px; margin-bottom: 10px; border-left-width: 6px; }
+    .o_laundry_good { border-left-color: #1f8a4c; }
+    .o_laundry_wait { border-left-color: #d99a00; }
+    .o_laundry_bad { border-left-color: #c0392b; }
+}

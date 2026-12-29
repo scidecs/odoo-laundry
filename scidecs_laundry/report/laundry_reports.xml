@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paper_receipt" model="report.paperformat">
+        <field name="name">Laundry Receipt 80 mm</field><field name="format">custom</field><field name="page_width">80</field><field name="page_height">200</field><field name="orientation">Portrait</field>
+        <field name="margin_top">4</field><field name="margin_bottom">4</field><field name="margin_left">4</field><field name="margin_right">4</field><field name="header_line" eval="False"/><field name="header_spacing">0</field><field name="dpi">96</field>
+    </record>
+    <record id="paper_tag" model="report.paperformat">
+        <field name="name">Laundry Tag 60 x 40 mm</field><field name="format">custom</field><field name="page_width">60</field><field name="page_height">40</field><field name="orientation">Portrait</field>
+        <field name="margin_top">2</field><field name="margin_bottom">1</field><field name="margin_left">2</field><field name="margin_right">2</field><field name="header_line" eval="False"/><field name="header_spacing">0</field><field name="dpi">96</field>
+    </record>
+    <record id="report_receipt" model="ir.actions.report">
+        <field name="name">Receipt (80 mm)</field><field name="model">laundry.order</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_laundry.receipt_document</field>
+        <field name="binding_model_id" ref="model_laundry_order"/><field name="paperformat_id" ref="paper_receipt"/>
+    </record>
+    <record id="report_bill" model="ir.actions.report">
+        <field name="name">Order and Bill (A4)</field><field name="model">laundry.order</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_laundry.bill_document</field>
+        <field name="binding_model_id" ref="model_laundry_order"/>
+    </record>
+    <record id="report_tag" model="ir.actions.report">
+        <field name="name">Tags</field><field name="model">laundry.piece</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_laundry.tag_document</field>
+        <field name="paperformat_id" ref="paper_tag"/>
+    </record>
+    <record id="report_rack" model="ir.actions.report">
+        <field name="name">Rack Labels</field><field name="model">laundry.rack</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_laundry.rack_document</field>
+        <field name="binding_model_id" ref="model_laundry_rack"/><field name="paperformat_id" ref="paper_tag"/>
+    </record>
+    <record id="report_transfer" model="ir.actions.report">
+        <field name="name">Transfer Sheet</field><field name="model">laundry.transfer</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_laundry.transfer_document</field>
+        <field name="binding_model_id" ref="model_laundry_transfer"/>
+    </record>
+    <record id="report_monthly" model="ir.actions.report">
+        <field name="name">Orders of the Month</field><field name="model">laundry.monthly</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_laundry.monthly_document</field>
+        <field name="binding_model_id" ref="model_laundry_monthly"/>
+    </record>
+    <record id="report_statement" model="ir.actions.report">
+        <field name="name">Pay Statement</field><field name="model">laundry.pay.statement</field><field name="report_type">qweb-pdf</field><field name="report_name">scidecs_laundry.statement_document</field>
+        <field name="binding_model_id" ref="model_laundry_pay_statement"/>
+    </record>
+
+    <template id="receipt_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout">
+            <div class="page" style="font-size: 13px; line-height: 1.35;">
+                <div class="text-center"><div class="fw-bold" style="font-size: 18px;" t-field="o.branch_id.name"/><div t-if="o.branch_id.phone" t-field="o.branch_id.phone"/></div>
+                <div class="text-center mt-2"><img t-if="o._barcode()" alt="Barcode" t-att-src="o._barcode()" style="width: 56mm; height: 12mm;"/><div class="fw-bold" style="font-size: 18px;" t-field="o.name"/></div>
+                <div class="mt-2"><b t-field="o.customer_id.name"/><t t-if="o.phone"><br/><span t-field="o.phone"/></t></div>
+                <div t-if="o.received_at">Received: <span t-out="o.branch_id._local(o.received_at).strftime('%d %b %Y, %H:%M')"/></div>
+                <div t-if="o.promised_at">Ready: <b t-out="o.branch_id._local(o.promised_at).strftime('%a %d %b, %H:%M')"/><t t-if="o.express"> (Express)</t></div>
+                <table style="width: 100%; border-top: 1px solid #000; margin-top: 6px;"><tbody>
+                    <tr t-foreach="o.line_ids" t-as="line" style="page-break-inside: avoid;"><td style="padding: 3px 0; vertical-align: top;"><t t-if="line.kind == 'service'"><t t-out="line.pieces"/> x </t><span t-field="line.name"/><t t-if="line.unit in ('kg', 'sqm', 'sqft')"><br/><span t-field="line.quantity"/> <span t-field="line.unit"/></t><t t-if="line.extra_ids"><br/><t t-out="', '.join(line.extra_ids.mapped('name'))"/></t><t t-if="line.package_id"><br/>From package</t></td>
+                        <td class="text-end" style="padding: 3px 0; vertical-align: top; white-space: nowrap;"><span t-field="line.price_total"/></td></tr></tbody></table>
+                <table style="width: 100%; border-top: 1px solid #000;"><tbody>
+                    <tr t-if="o.amount_off"><td>You saved<t t-if="o.discount_note"> (<span t-field="o.discount_note"/>)</t></td><td class="text-end"><span t-field="o.amount_off"/></td></tr>
+                    <tr t-if="o.bonus_applied"><td>Extra credit used</td><td class="text-end"><span t-field="o.bonus_applied"/></td></tr>
+                    <tr t-if="o.amount_tax"><td>Tax in the total</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                    <tr style="font-size: 16px;"><td><b>Total</b></td><td class="text-end"><b t-field="o.amount_total"/></td></tr>
+                    <tr t-if="o.paid_use"><td>Paid from credit</td><td class="text-end"><span t-field="o.paid_use"/></td></tr>
+                    <tr t-if="o.amount_paid"><td>Paid</td><td class="text-end"><span t-field="o.amount_paid"/></td></tr>
+                    <tr t-if="not o.monthly"><td><b>To pay</b></td><td class="text-end"><b t-field="o.balance"/></td></tr></tbody></table>
+                <t t-set="noted" t-value="o.piece_ids.filtered(lambda p: p.defect_ids or p.note)"/>
+                <div t-if="noted" style="border-top: 1px solid #000; margin-top: 6px; padding-top: 4px;"><b>Seen when received</b><div t-foreach="noted" t-as="p"><t t-out="p.name"/>, <t t-out="p._what()"/>: <t t-out="', '.join(p.defect_ids.mapped('name') + ([p.note] if p.note else []))"/></div></div>
+                <div t-if="o.note" style="margin-top: 6px;"><b>Instructions:</b> <span t-field="o.note"/></div>
+                <div t-if="o.branch_id.terms" style="border-top: 1px solid #000; margin-top: 6px; padding-top: 4px; font-size: 11px;" t-field="o.branch_id.terms"/>
+                <div class="text-center mt-2">Please bring this receipt.</div>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="tag_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout">
+            <div class="page" style="font-size: 11px; line-height: 1.2; page-break-inside: avoid; overflow: hidden;">
+                <div style="overflow: hidden;"><b style="font-size: 17px; float: left;" t-field="o.name"/><b t-if="o.express" style="float: right; border: 2px solid #000; padding: 0 4px;">EXPRESS</b></div>
+                <div class="text-center"><img t-if="o._barcode()" alt="Barcode" t-att-src="o._barcode()" style="width: 54mm; height: 11mm;"/></div>
+                <div style="white-space: nowrap; overflow: hidden;"><b t-out="o._what()"/></div>
+                <div style="white-space: nowrap; overflow: hidden;"><span t-field="o.service_id"/><t t-if="o.extra_ids">, <t t-out="', '.join(o.extra_ids.mapped('name'))"/></t></div>
+                <div style="white-space: nowrap; overflow: hidden;"><span t-field="o.customer_id.name"/><t t-if="o.promised_at">, <b t-out="o.shop_id._local(o.promised_at).strftime('%a %d %b')"/></t></div>
+                <div t-if="o.defect_ids" style="white-space: nowrap; overflow: hidden;" t-out="', '.join(o.defect_ids.mapped('name'))"/>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="rack_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout">
+            <div class="page text-center" style="page-break-inside: avoid;"><b style="font-size: 30px;" t-field="o.name"/><br/>
+                <img t-if="o._barcode()" alt="Barcode" t-att-src="o._barcode()" style="width: 50mm; height: 13mm;"/><br/><span t-field="o.branch_id"/></div>
+        </t></t></t>
+    </template>
+
+    <template id="bill_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Order <span t-field="o.name"/></h2>
+                <p>Customer: <b t-field="o.customer_id"/><t t-if="o.partner_id != o.customer_id.partner_id"><br/>Bill to: <span t-field="o.partner_id"/></t><br/><span t-field="o.branch_id"/><t t-if="o.received_at">, received <span t-out="o.branch_id._local(o.received_at).strftime('%d %b %Y')"/></t><t t-if="o.promised_at">, ready <span t-out="o.branch_id._local(o.promised_at).strftime('%d %b %Y')"/></t></p>
+                <table class="table table-sm">
+                    <thead><tr><th>Description</th><th class="text-end">Pieces</th><th class="text-end">Qty</th><th class="text-end">Normal Price</th><th class="text-end">Price</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody><tr t-foreach="o.line_ids" t-as="line">
+                        <td><span t-field="line.name"/><t t-if="line.extra_ids"><br/><small t-out="', '.join(line.extra_ids.mapped('name'))"/></t><t t-if="line.package_id"><br/><small><span t-field="line.package_qty"/> from package <span t-field="line.package_id.package_id.name"/></small></t></td>
+                        <td class="text-end"><t t-if="line.kind == 'service'" t-out="line.pieces"/></td><td class="text-end"><span t-field="line.quantity"/></td><td class="text-end"><span t-field="line.price_unit"/></td>
+                        <td class="text-end"><span t-out="line.net_unit" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td><td class="text-end"><span t-field="line.price_total"/></td></tr></tbody>
+                </table>
+                <table class="table table-sm w-50 ms-auto">
+                    <tr t-if="o.amount_off"><td>You saved<t t-if="o.discount_note"> (<span t-field="o.discount_note"/>)</t></td><td class="text-end"><span t-field="o.amount_off"/></td></tr>
+                    <tr t-if="o.bonus_applied"><td>Extra credit used</td><td class="text-end"><span t-field="o.bonus_applied"/></td></tr>
+                    <tr><td>Before tax</td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr><tr><td>Tax</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                    <tr><td><b>Total</b></td><td class="text-end"><b t-field="o.amount_total"/></td></tr>
+                    <tr t-if="o.paid_use"><td>Paid from credit</td><td class="text-end"><span t-field="o.paid_use"/></td></tr>
+                    <tr t-if="o.amount_paid"><td>Paid</td><td class="text-end"><span t-field="o.amount_paid"/></td></tr>
+                    <tr t-if="not o.monthly"><td><b>To pay</b></td><td class="text-end"><b t-field="o.balance"/></td></tr>
+                </table>
+                <p class="text-muted">This is a summary, not a tax invoice.<t t-if="o.invoice_id"> Invoice: <span t-field="o.invoice_id.name"/></t></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="transfer_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Transfer Sheet <span t-field="o.name"/></h2>
+                <p>From: <b t-field="o.from_branch_id"/><br/>To: <b t-if="o.kind == 'outside'" t-field="o.partner_id"/><b t-else="" t-field="o.to_branch_id"/><t t-if="o.sent_at"><br/>Sent: <span t-out="o.from_branch_id._local(o.sent_at).strftime('%d %b %Y, %H:%M')"/></t><t t-if="o.back_date"><br/>Expected back: <span t-field="o.back_date"/></t></p>
+                <p><b><span t-out="sum(o.line_ids.mapped('count'))"/> pieces</b><t t-if="o.bags">, <span t-field="o.bags"/> bags</t><t t-if="o.carrier">, taken by <span t-field="o.carrier"/></t></p>
+                <table class="table table-sm"><thead><tr><th>Tag</th><th>Piece</th><th>Service</th><th>Order</th><th class="text-end">Pieces</th><th class="text-center">Arrived</th></tr></thead>
+                    <tbody><tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.piece_id.name"/></td><td><span t-field="line.what"/></td><td><span t-field="line.service_id"/></td><td><span t-out="line.piece_id.sudo().order_id.name"/></td><td class="text-end"><span t-field="line.count"/></td><td class="text-center"><t t-if="line.received">Yes</t><t t-elif="line.missing">Missing</t></td></tr></tbody></table>
+                <table class="table table-borderless mt-5"><tr><td>Given by: ______________________</td><td>Received by: ______________________</td></tr></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="monthly_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Orders of the Month</h2>
+                <p><b t-field="o.customer_id"/><br/><span t-field="o.date_from"/> - <span t-field="o.date_to"/><t t-if="o.invoice_id"><br/>Invoice: <span t-field="o.invoice_id.name"/></t></p>
+                <table class="table table-sm"><thead><tr><th>Order</th><th>Received</th><th>Handed Over</th><th>What</th><th class="text-end">Pieces</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody><tr t-foreach="o.order_ids.sorted('id')" t-as="order"><td><span t-field="order.name"/></td><td><span t-if="order.received_at" t-out="order.branch_id._local(order.received_at).strftime('%d %b')"/></td><td><span t-if="order.delivered_at" t-out="order.branch_id._local(order.delivered_at).strftime('%d %b')"/></td>
+                        <td><t t-out="', '.join(['%s x %s' % (l.pieces, l.name) if l.kind == 'service' else l.name for l in order.line_ids])"/></td><td class="text-end"><span t-field="order.piece_count"/></td><td class="text-end"><span t-field="order.amount_total"/></td></tr></tbody>
+                    <tfoot><tr><td colspan="5"><b>Total</b></td><td class="text-end"><b t-field="o.amount"/></td></tr></tfoot></table>
+                <p class="text-muted">This list belongs to the invoice. It is not a tax invoice.</p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="statement_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Pay Statement</h2>
+                <p><b t-field="o.staff_id"/><br/><span t-field="o.date_from"/> - <span t-field="o.date_to"/></p>
+                <table class="table table-sm">
+                    <tbody><tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.name"/></td><td class="text-end"><span t-field="line.amount"/></td></tr></tbody>
+                    <tfoot><tr><td><b>Earned</b></td><td class="text-end"><b t-field="o.earned"/></td></tr>
+                        <tr t-if="o.advances"><td>Already paid as advance</td><td class="text-end"><span t-field="o.advances"/></td></tr>
+                        <tr><td><b>To pay</b></td><td class="text-end"><b t-field="o.to_pay"/></td></tr></tfoot>
+                </table>
+                <t t-if="o.commission_ids"><h4>Work in Detail</h4>
+                    <table class="table table-sm"><thead><tr><th>Date</th><th>For</th><th class="text-end">Quantity</th><th class="text-end">Rate</th><th class="text-end">Earned</th></tr></thead>
+                        <tbody><tr t-foreach="o._detail()" t-as="c"><td><span t-out="c['date']" t-options="{'widget': 'date'}"/></td><td t-out="c['what']"/><td class="text-end" t-out="c['quantity']"/><td class="text-end text-nowrap" t-out="c['rate']"/><td class="text-end text-nowrap"><span t-out="c['amount']" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td></tr></tbody></table></t>
+                <p class="text-muted">Legal deductions such as income tax or social security are not worked out here.</p>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>
