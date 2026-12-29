@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_piece_list" model="ir.ui.view">
+        <field name="name">laundry.piece.list</field>
+        <field name="model">laundry.piece</field>
+        <field name="arch" type="xml">
+<tree create="false" delete="false" decoration-danger="is_late"><header><button name="action_next" string="Next Stage" type="object"/><button name="action_print" string="Print Tags" type="object"/></header><field name="name"/><field name="order_id" optional="hide"/><field name="customer_id"/><field name="garment_id"/><field name="part" optional="hide"/><field name="count" sum="Pieces"/><field name="service_id"/><field name="color" optional="show"/><field name="where"/><field name="promised_at"/><field name="rewash_count" optional="hide"/><field name="weight" optional="hide" sum="kg"/><field name="is_late" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_piece_kanban" model="ir.ui.view">
+        <field name="name">laundry.piece.kanban</field>
+        <field name="model">laundry.piece</field>
+        <field name="arch" type="xml">
+<kanban default_group_by="stage_id" records_draggable="0" create="false" quick_create="false" group_create="false" group_edit="false" group_delete="false" default_order="promised_at, id"><field name="is_late"/><field name="missing"/><templates><t t-name="kanban-box"><div class="oe_kanban_global_click"><div class="d-flex justify-content-between"><field name="name" class="fw-bold"/><span t-if="record.express.raw_value" class="badge text-bg-warning">Express</span></div><div><field name="count"/> x <field name="part"/> <field name="color"/></div><field name="service_id" class="text-muted"/><div><field name="customer_id"/></div><div t-att-class="record.is_late.raw_value ? 'text-danger fw-bold' : 'text-muted'"><field name="promised_at"/></div><div t-if="record.missing.raw_value" class="text-danger fw-bold">Missing</div><field name="rack_id"/><field name="express" invisible="1"/></div></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_laundry_piece_form" model="ir.ui.view">
+        <field name="name">laundry.piece.form</field>
+        <field name="model">laundry.piece</field>
+        <field name="arch" type="xml">
+<form create="false" delete="false"><header><button name="action_next" string="Next Stage" type="object" class="btn-primary" invisible="gone or stage_kind in ('rack', 'done') or transfer_id"/><button name="action_rewash" string="Do It Again" type="object" invisible="gone or stage_kind == 'start' or transfer_id"/><button name="action_split" string="Split" type="object" invisible="gone or count &lt; 2 or stage_kind == 'done' or transfer_id"/>
+        <button name="action_missing" string="Missing" type="object" invisible="gone or missing or transfer_id or stage_kind == 'done'"/><button name="action_found" string="Found" type="object" class="btn-primary" invisible="not missing"/><button name="action_print" string="Print Tag" type="object" invisible="gone"/><button name="action_claim" string="Claim" type="object" groups="scidecs_laundry.group_laundry_counter"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="gone" invisible="1"/><field name="stage_kind" invisible="1"/><field name="missing" invisible="1"/><div class="oe_title"><h1><field name="name"/></h1><h3><field name="where"/></h3></div>
+    <group><group><field name="order_id"/><field name="customer_id"/><field name="garment_id"/><field name="part"/><field name="service_id"/><field name="extra_ids" widget="many2many_tags" invisible="not extra_ids"/><field name="count"/><field name="weight"/></group>
+        <group><field name="promised_at"/><field name="color"/><field name="brand"/><field name="defect_ids" widget="many2many_tags" options="{'color_field': 'color'}"/><field name="note"/><field name="rewash_count" invisible="not rewash_count"/><field name="transfer_id" invisible="not transfer_id"/></group></group>
+    <notebook><page string="Photos" name="photos"><field name="photo_ids" mode="kanban"><kanban><field name="id"/><templates><t t-name="kanban-box"><div class="oe_kanban_global_click"><field name="image" widget="image" options="{'size': [180, 180]}"/><field name="name"/></div></t></templates></kanban><form><group><field name="image" widget="image"/><field name="name"/><field name="company_id" invisible="1"/></group></form></field></page>
+    <page string="History" name="moves"><field name="move_ids"><tree><field name="date"/><field name="stage_id"/><field name="branch_id"/><field name="rack_id" optional="show"/><field name="staff_id"/><field name="reason"/><field name="rework" optional="hide"/></tree></field></page></notebook></sheet></form>
+        </field>
+    </record>
+    <record id="view_laundry_piece_search" model="ir.ui.view">
+        <field name="name">laundry.piece.search</field>
+        <field name="model">laundry.piece</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="customer_id"/><field name="garment_id"/><field name="rack_id"/><field name="color"/><filter name="here" string="Not Handed Over" domain="[('gone', '=', False), ('stage_kind', '!=', 'done')]"/><filter name="late" string="Late" domain="[('is_late', '=', True)]"/><filter name="missing" string="Missing" domain="[('missing', '=', True), ('gone', '=', False)]"/><filter name="express" string="Express" domain="[('express', '=', True)]"/><filter name="again" string="Done Again" domain="[('rewash_count', '&gt;', 0)]"/><group><filter name="by_stage" string="Stage" context="{'group_by': 'stage_id'}"/><filter name="by_branch" string="Is At" context="{'group_by': 'branch_id'}"/><filter name="by_shop" string="Shop" context="{'group_by': 'shop_id'}"/><filter name="by_service" string="Service" context="{'group_by': 'service_id'}"/><filter name="by_rack" string="Rack" context="{'group_by': 'rack_id'}"/><filter name="by_promised_at_day" string="Promised" context="{'group_by': 'promised_at:day'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_laundry_piece_pivot" model="ir.ui.view">
+        <field name="name">laundry.piece.pivot</field>
+        <field name="model">laundry.piece</field>
+        <field name="arch" type="xml">
+<pivot><field name="service_id" type="row"/><field name="count" type="measure"/><field name="rewash_rate" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_laundry_piece" model="ir.actions.act_window">
+        <field name="name">Pieces</field><field name="res_model">laundry.piece</field><field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_here': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No clothes in the plant</p><p>Every piece that is taken in at the counter shows here with its tag.</p></field>
+    </record>
+    <record id="action_laundry_piece_rewash" model="ir.actions.act_window">
+        <field name="name">Done Again</field><field name="res_model">laundry.piece</field><field name="view_mode">pivot,tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing to show yet</p><p>How many tags had to be washed or ironed again.</p></field>
+    </record>
+    <record id="view_laundry_move_list" model="ir.ui.view">
+        <field name="name">laundry.move.list</field>
+        <field name="model">laundry.move</field>
+        <field name="arch" type="xml">
+<tree create="false" edit="false" delete="false"><field name="date"/><field name="piece_id"/><field name="garment_id"/><field name="from_id" optional="hide"/><field name="stage_id"/><field name="branch_id" optional="show"/><field name="staff_id"/><field name="count" sum="Pieces"/><field name="weight" sum="kg" optional="show"/><field name="rework" optional="show"/><field name="reason"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_move_pivot" model="ir.ui.view">
+        <field name="name">laundry.move.pivot</field>
+        <field name="model">laundry.move</field>
+        <field name="arch" type="xml">
+<pivot><field name="staff_id" type="row"/><field name="stage_id" type="col"/><field name="count" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_laundry_move_graph" model="ir.ui.view">
+        <field name="name">laundry.move.graph</field>
+        <field name="model">laundry.move</field>
+        <field name="arch" type="xml">
+<graph type="bar"><field name="date" interval="day"/><field name="stage_id"/><field name="count" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_laundry_move_search" model="ir.ui.view">
+        <field name="name">laundry.move.search</field>
+        <field name="model">laundry.move</field>
+        <field name="arch" type="xml">
+<search><field name="piece_id"/><field name="staff_id"/><field name="stage_id"/><filter name="month" string="Date" date="date"/><filter name="again" string="Done Again" domain="[('rework', '=', True)]"/><group><filter name="by_staff" string="Staff" context="{'group_by': 'staff_id'}"/><filter name="by_stage" string="Stage" context="{'group_by': 'stage_id'}"/><filter name="by_garment" string="Garment" context="{'group_by': 'garment_id'}"/><filter name="by_date_day" string="Day" context="{'group_by': 'date:day'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_move" model="ir.actions.act_window">
+        <field name="name">Work Done</field><field name="res_model">laundry.move</field><field name="view_mode">pivot,graph,tree</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing scanned yet</p><p>Pieces for each person and stage.</p></field>
+    </record>
+    <record id="view_laundry_batch_list" model="ir.ui.view">
+        <field name="name">laundry.batch.list</field>
+        <field name="model">laundry.batch</field>
+        <field name="arch" type="xml">
+<tree><field name="name"/><field name="machine_id"/><field name="program_id"/><field name="piece_count"/><field name="weight" sum="kg"/><field name="staff_id"/><field name="started_at"/><field name="ends_at" optional="show"/><field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state in ('running', 'sent')" decoration-success="state == 'done'"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_batch_form" model="ir.ui.view">
+        <field name="name">laundry.batch.form</field>
+        <field name="model">laundry.batch</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_scan" string="Scan Tags" type="object" class="btn-primary" invisible="state != 'draft' or not id"/><button name="action_start" string="Start" type="object" class="btn-primary" invisible="state != 'draft' or not id or not piece_ids"/><button name="action_finish" string="Finish" type="object" class="btn-primary" invisible="state != 'running'"/><button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'running') or not id" confirm="Cancel this load?"/><field name="state" widget="statusbar" statusbar_visible="draft,running,done"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="too_heavy" invisible="1"/><div class="alert alert-warning" role="status" invisible="not too_heavy">This is more than the machine holds.</div><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="branch_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="machine_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="program_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="stage_id" readonly="state != 'draft'" options="{'no_create': True}"/></group><group><field name="staff_id" options="{'no_create': True}"/><field name="weight" readonly="state != 'draft'"/><field name="capacity"/><field name="started_at" invisible="not started_at"/><field name="ends_at" invisible="state != 'running'"/><field name="finished_at" invisible="not finished_at"/></group></group>
+    <notebook><page string="Tags" name="tags"><field name="piece_ids" readonly="state != 'draft'"><tree create="false" edit="false"><field name="name"/><field name="garment_id"/><field name="part" optional="show"/><field name="count" sum="Pieces"/><field name="weight" sum="kg"/><field name="color"/><field name="where"/></tree></field></page>
+    <page string="Chemicals" name="chemicals" invisible="state == 'draft'"><field name="chemical_ids" readonly="state != 'running'"><tree editable="bottom"><field name="product_id"/><field name="quantity"/><field name="unit_name"/><field name="cost" sum="Cost"/><field name="currency_id" column_invisible="1"/></tree></field></page><page string="Remark" name="note"><field name="note"/></page></notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_laundry_batch_search" model="ir.ui.view">
+        <field name="name">laundry.batch.search</field>
+        <field name="model">laundry.batch</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="machine_id"/><field name="piece_ids"/><filter name="open" string="Not Finished" domain="[('state', 'in', ('draft', 'running'))]"/><group><filter name="by_machine" string="Machine" context="{'group_by': 'machine_id'}"/><filter name="by_program" string="Program" context="{'group_by': 'program_id'}"/><filter name="by_staff" string="Staff" context="{'group_by': 'staff_id'}"/><filter name="by_started_at_day" string="Day" context="{'group_by': 'started_at:day'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_batch" model="ir.actions.act_window">
+        <field name="name">Machine Loads</field><field name="res_model">laundry.batch</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No loads yet</p><p>Choose the machine and program, scan the tags, press Start.</p></field>
+    </record>
+    <record id="view_laundry_batch_chemical_pivot" model="ir.ui.view">
+        <field name="name">laundry.batch.chemical.pivot</field>
+        <field name="model">laundry.batch.chemical</field>
+        <field name="arch" type="xml">
+<pivot><field name="product_id" type="row"/><field name="date" interval="month" type="col"/><field name="quantity" type="measure"/><field name="cost" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_laundry_batch_chemical_list" model="ir.ui.view">
+        <field name="name">laundry.batch.chemical.list</field>
+        <field name="model">laundry.batch.chemical</field>
+        <field name="arch" type="xml">
+<tree create="false" edit="false"><field name="date"/><field name="batch_id"/><field name="machine_id"/><field name="product_id"/><field name="quantity" sum="Total"/><field name="unit_name"/><field name="cost" sum="Cost"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="action_laundry_batch_chemical" model="ir.actions.act_window">
+        <field name="name">Chemicals Used</field><field name="res_model">laundry.batch.chemical</field><field name="view_mode">pivot,tree</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing used yet</p><p>Finished machine loads are counted here.</p></field>
+    </record>
+    <record id="view_laundry_transfer_list" model="ir.ui.view">
+        <field name="name">laundry.transfer.list</field>
+        <field name="model">laundry.transfer</field>
+        <field name="arch" type="xml">
+<tree><field name="name"/><field name="from_branch_id"/><field name="to_branch_id"/><field name="partner_id" optional="show"/><field name="sent_at"/><field name="sent_count" sum="Sent"/><field name="received_count" sum="Received"/><field name="missing_count" decoration-danger="missing_count &gt; 0" sum="Missing"/><field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state in ('running', 'sent')" decoration-success="state == 'done'"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_transfer_form" model="ir.ui.view">
+        <field name="name">laundry.transfer.form</field>
+        <field name="model">laundry.transfer</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_fill" string="Add Everything Waiting" type="object" class="btn-primary" invisible="state != 'draft' or not id or kind != 'branch'"/><button name="action_scan" string="Scan Tags" type="object" class="btn-primary" invisible="state not in ('draft', 'sent') or not id"/><button name="action_send" string="Send" type="object" class="btn-primary" invisible="state != 'draft' or not line_ids"/><button name="action_receive" string="Receive by Counting" type="object" invisible="state != 'sent'"/>
+        <button name="action_close_short" string="Close, Pieces Missing" type="object" invisible="state != 'sent'" groups="scidecs_laundry.group_laundry_manager" confirm="Close the sheet? What did not arrive is noted as missing."/><button name="action_vendor_bill" string="Make Vendor Bill" type="object" invisible="kind != 'outside' or state != 'done' or not cost or invoice_id" groups="scidecs_laundry.group_laundry_manager"/><button name="action_print" string="Print" type="object" invisible="not line_ids"/><button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'sent') or not id" confirm="Cancel this sheet?"/><field name="state" widget="statusbar" statusbar_visible="draft,sent,done"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="invoice_id" invisible="1"/><div class="oe_button_box" name="button_box"><button name="action_view_bill" type="object" class="oe_stat_button" invisible="not invoice_id" groups="scidecs_laundry.group_laundry_manager"><div class="o_stat_info"><span class="o_stat_text">Vendor Bill</span></div></button></div><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="kind" widget="radio" readonly="state != 'draft'"/><field name="from_branch_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="to_branch_id" invisible="kind != 'branch'" readonly="state != 'draft'" options="{'no_create': True}"/><field name="partner_id" invisible="kind != 'outside'" readonly="state != 'draft'"/></group><group><field name="bags"/><field name="carrier"/><field name="back_date" invisible="kind != 'outside'"/><field name="sent_at" invisible="not sent_at"/><field name="received_at" invisible="not received_at"/><field name="sent_count"/><field name="received_count" invisible="state == 'draft'"/><field name="missing_count" invisible="not missing_count"/><field name="cost" invisible="kind != 'outside'"/></group></group>
+    <notebook><page string="Tags" name="tags"><field name="line_ids" readonly="state == 'cancelled'" options="{'create': [('state', '=', 'draft')], 'delete': [('state', '=', 'draft')]}"><tree editable="bottom"><field name="piece_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="what"/><field name="service_id"/><field name="count" sum="Pieces" readonly="1"/><field name="received"/><field name="missing"/><field name="cost" column_invisible="parent.kind != 'outside'"/><field name="from_branch_id" column_invisible="1"/><field name="state" column_invisible="1"/><field name="currency_id" column_invisible="1"/></tree></field></page><page string="Remark" name="note"><field name="note"/></page></notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_laundry_transfer_search" model="ir.ui.view">
+        <field name="name">laundry.transfer.search</field>
+        <field name="model">laundry.transfer</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="line_ids" string="Tag" filter_domain="[('line_ids.piece_id.name', 'ilike', self)]"/><field name="partner_id"/><filter name="open" string="Open" domain="[('state', 'in', ('draft', 'sent'))]"/><filter name="short" string="With Pieces Missing" domain="[('missing_count', '&gt;', 0)]"/><group><filter name="by_from_branch" string="From" context="{'group_by': 'from_branch_id'}"/><filter name="by_to_branch" string="To" context="{'group_by': 'to_branch_id'}"/><filter name="by_state" string="Status" context="{'group_by': 'state'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_transfer" model="ir.actions.act_window">
+        <field name="name">Transfer Sheets</field><field name="res_model">laundry.transfer</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No transfer sheets</p><p>For bags that go from a shop to the plant and back, or to another cleaner.</p></field>
+    </record>
+</odoo>

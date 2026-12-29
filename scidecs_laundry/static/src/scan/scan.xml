@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="scidecs_laundry.Scan">
+        <div class="o_laundry_scan h-100 overflow-auto">
+            <div t-if="this.state.setup" class="o_laundry_in">
+                <div t-if="this.sheet" class="d-flex flex-wrap align-items-center gap-2 mb-3"><button class="btn btn-secondary" t-on-click="() => this.back()">Back</button><b class="fs-4" t-out="this.state.title"/><span class="text-muted"><t t-if="this.state.receiving">Scan what arrives</t><t t-else="">Scan what goes on it</t></span></div>
+                <t t-else="">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <select t-if="this.state.setup.branches.length gt 1" class="form-select w-auto" aria-label="Place" t-on-change="(ev) => this.pickBranch(ev)"><t t-foreach="this.state.setup.branches" t-as="b" t-key="b.id"><option t-att-value="b.id" t-att-selected="b.id === this.state.setup.branch_id" t-out="b.name"/></t></select>
+                        <select t-if="this.state.setup.staff.length" class="form-select w-auto" aria-label="Who does the work" t-on-change="(ev) => this.pickStaff(ev)"><option value="0">Who does the work?</option><t t-foreach="this.state.setup.staff" t-as="s" t-key="s.id"><option t-att-value="s.id" t-att-selected="s.id === this.state.staff" t-out="s.name"/></t></select>
+                    </div>
+                    <div class="o_laundry_chips mb-3" role="group" aria-label="What a scan does">
+                        <button t-attf-class="{{this.state.mode === 'next' ? 'o_laundry_on' : ''}}" t-on-click="() => this.pickMode('next')">Next Stage</button>
+                        <t t-foreach="this.state.setup.stages" t-as="s" t-key="s.id"><button t-if="s.kind !== 'start' and s.kind !== 'rack'" t-attf-class="{{this.state.mode === this.modeOf(s) ? 'o_laundry_on' : ''}}" t-on-click="() => this.pickMode(this.modeOf(s))" t-out="s.name"/></t>
+                        <button t-attf-class="{{this.state.mode === 'rack' ? 'o_laundry_on' : ''}}" t-on-click="() => this.pickMode('rack')">Rack<t t-if="this.state.rack"> <t t-out="this.state.rack.name"/></t></button>
+                        <button t-attf-class="{{this.state.mode === 'rewash' ? 'o_laundry_on' : ''}}" t-on-click="() => this.pickMode('rewash')">Do It Again</button>
+                        <button t-attf-class="{{this.state.mode === 'find' ? 'o_laundry_on' : ''}}" t-on-click="() => this.pickMode('find')">Only Look</button>
+                    </div>
+                    <p t-if="this.state.mode === 'rack' and !this.state.rack" class="fw-bold">Scan the rack label first, then the pieces.</p>
+                    <input t-if="this.state.mode === 'rewash'" type="text" class="form-control mb-3 o_laundry_narrow" placeholder="Reason, for example: collar still dirty" aria-label="Reason" t-att-value="this.state.reason" t-on-input="(ev) => this.setReason(ev)"/>
+                </t>
+                <div class="d-flex gap-2 mb-4 o_laundry_narrow"><input type="search" class="form-control form-control-lg" placeholder="Scan or type a tag" aria-label="Tag" autocomplete="off" autocapitalize="characters" t-att-value="this.state.text" t-on-input="(ev) => this.type(ev)" t-on-keydown="(ev) => this.key(ev)"/><button class="btn btn-primary btn-lg" t-on-click="() => this.go(this.state.text)">OK</button></div>
+                <t t-foreach="this.state.cards" t-as="card" t-key="card.key">
+                    <div class="o_laundry_card o_laundry_result" t-attf-class="{{card.error ? 'o_laundry_bad' : card.missing and card.missing.length ? 'o_laundry_wait' : 'o_laundry_good'}}">
+                        <t t-if="card.error"><b t-out="card.code"/><div class="fs-5" t-out="card.error"/></t>
+                        <t t-else="">
+                            <div class="d-flex flex-wrap align-items-center gap-2"><button class="o_laundry_plain fs-4 fw-bold" t-on-click="() => this.openPiece(card)" t-out="card.code"/><span class="o_laundry_state" t-out="card.done || card.where"/><span t-if="card.express" class="o_laundry_state o_laundry_part">Express</span><span t-if="card.late" class="o_laundry_state o_laundry_late">Late</span><span class="flex-grow-1"/><b t-if="card.total"><t t-out="card.total"/><t t-if="card.of"> of <t t-out="card.of"/></t> pieces<t t-if="card.weight">, <t t-out="card.weight"/> kg</t></b></div>
+                            <div class="fs-5"><t t-out="card.what"/>, <t t-out="card.service"/></div>
+                            <div class="text-muted"><t t-out="card.customer"/><t t-if="card.promised">, ready by <t t-out="card.promised"/></t></div>
+                            <div t-if="card.extras or card.condition or card.note" class="o_laundry_notes"><span t-if="card.extras" t-out="card.extras"/><span t-if="card.condition" t-out="card.condition"/><span t-if="card.note" t-out="card.note"/></div>
+                            <div t-if="card.too_heavy" class="text-danger fw-bold mt-2">This is more than the machine holds.</div>
+                            <div t-if="card.skipped" class="mt-2">Not scanned before: <t t-out="card.skipped"/></div>
+                            <div t-if="card.missing and card.missing.length" class="mt-2"><b>Still missing from <t t-out="card.order"/>:</b><t t-foreach="card.missing" t-as="m" t-key="m.code"><div><t t-out="m.code"/>, <t t-out="m.what"/>: <t t-out="m.where"/></div></t></div>
+                            <div t-if="card.complete" class="mt-2 fw-bold"><t t-if="this.sheet">Everything arrived.</t><t t-else="">Order <t t-out="card.order"/> is complete.</t></div>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

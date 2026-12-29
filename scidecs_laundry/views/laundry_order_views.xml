@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_order_list" model="ir.ui.view">
+        <field name="name">laundry.order.list</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+<tree decoration-danger="is_late"><header><button name="action_print_receipt" string="Print Receipt" type="object"/></header><field name="name"/><field name="received_at" optional="show"/><field name="customer_id"/><field name="phone" optional="hide"/><field name="piece_count" sum="Pieces"/><field name="promised_at"/><field name="progress" optional="show"/><field name="ready_at" optional="hide"/><field name="ready_told" optional="hide"/><field name="amount_total" sum="Total"/><field name="balance" sum="To Pay"/><field name="express" optional="hide"/><field name="branch_id" optional="hide"/><field name="state" widget="badge" decoration-info="state in ('draft', 'work')" decoration-warning="state == 'part'" decoration-success="state in ('ready', 'delivered')"/><field name="bill_state" optional="hide"/><field name="is_late" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_order_kanban" model="ir.ui.view">
+        <field name="name">laundry.order.kanban</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+<kanban default_order="promised_at"><field name="currency_id"/><field name="is_late"/><templates><t t-name="kanban-box"><div class="oe_kanban_global_click"><div class="d-flex justify-content-between"><field name="name" class="fw-bold"/><field name="state" widget="badge"/></div><field name="customer_id" class="fs-5"/><div>Pieces: <field name="piece_count"/>, <field name="promised_at"/></div><div t-if="record.is_late.raw_value" class="text-danger fw-bold">Late</div><field name="progress" class="text-muted"/><div t-if="record.balance.raw_value">To pay <field name="balance"/></div></div></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_laundry_order_form" model="ir.ui.view">
+        <field name="name">laundry.order.form</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+<form><field name="invoice_id" invisible="1"/><field name="all_ready" invisible="1"/><field name="bill_state" invisible="1"/><field name="monthly" invisible="1"/><field name="storage_due" invisible="1"/><field name="credit_paid" invisible="1"/><field name="credit_bonus" invisible="1"/><field name="is_late" invisible="1"/>
+    <header>
+        <button name="action_receive" string="Receive" type="object" class="btn-primary" invisible="state != 'draft' or not id or not line_ids"/>
+        <button name="action_deliver" string="Hand Over" type="object" class="btn-primary" invisible="state not in ('work', 'ready', 'part') or not piece_ids"/>
+        <button name="action_pay" string="Take Payment" type="object" class="btn-primary" invisible="state == 'cancelled' or monthly or not id or balance &lt;= 0"/>
+        <button name="action_print_receipt" string="Receipt" type="object" invisible="state in ('draft', 'cancelled')"/><button name="action_print_tags" string="Tags" type="object" invisible="state not in ('work', 'ready', 'part') or not piece_ids"/>
+        <button name="action_whatsapp_ready" string="Tell Customer" type="object" invisible="not all_ready or state not in ('ready', 'part')"/><button name="action_whatsapp_remind" string="Remind" type="object" invisible="not all_ready or state not in ('ready', 'part') or not ready_told"/>
+        <button name="action_plan_delivery" string="Plan Delivery" type="object" invisible="state not in ('work', 'ready', 'part')"/>
+        <button name="action_use_credit" string="Use Credit" type="object" invisible="bill_state != 'open' or state == 'cancelled' or monthly or not id or (not credit_paid and not credit_bonus) or bonus_use or paid_use"/><button name="action_no_credit" string="Without Credit" type="object" invisible="bill_state != 'open' or state == 'cancelled' or (not bonus_use and not paid_use)"/>
+        <button name="action_use_packages" string="Use Package" type="object" invisible="bill_state != 'open' or state == 'cancelled' or not id"/>
+        <button name="action_enter_code" string="Offer Code" type="object" invisible="bill_state != 'open' or state == 'cancelled' or not id or code_offer_id"/><button name="action_remove_code" string="Remove Code" type="object" invisible="bill_state != 'open' or state == 'cancelled' or not code_offer_id"/>
+        <button name="action_storage_fee" string="Charge Storage" type="object" invisible="not storage_due"/>
+        <button name="action_finish" string="Make Invoice Now" type="object" invisible="state == 'draft' or monthly or bill_state != 'open' or state == 'cancelled'"/>
+        <button name="action_pay" string="Give Money Back" type="object" invisible="balance &gt;= 0"/><button name="action_new_claim" string="Claim" type="object" invisible="state in ('draft', 'cancelled')"/>
+        <button name="action_reopen" string="Reopen Bill" type="object" invisible="bill_state != 'done' or monthly" groups="scidecs_laundry.group_laundry_manager" confirm="Put the credit, packages and products back and open the bill again? The invoice must be cancelled or credited first."/>
+        <button name="action_cancel" string="Cancel Order" type="object" invisible="state not in ('draft', 'work', 'ready') or bill_state != 'open' or not id" confirm="Cancel this order? The clothes go back to the customer untouched."/><button name="action_back_to_new" string="Back to New" type="object" invisible="state != 'cancelled'"/>
+        <field name="state" widget="statusbar" statusbar_visible="draft,work,ready,delivered"/>
+    </header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+    <div class="oe_button_box" name="button_box"><button name="action_view_pieces" type="object" class="oe_stat_button" invisible="not piece_ids"><field name="piece_count" widget="statinfo" string="Pieces"/></button><button name="action_view_stops" type="object" class="oe_stat_button" invisible="not stop_count"><field name="stop_count" widget="statinfo" string="Trips"/></button>
+        <button name="action_view_claims" type="object" class="oe_stat_button" invisible="not claim_count"><field name="claim_count" widget="statinfo" string="Claims"/></button><button name="action_view_invoice" type="object" class="oe_stat_button" invisible="not invoice_id"><div class="o_stat_info"><span class="o_stat_text">Invoice</span></div></button></div>
+    <div class="alert alert-danger" role="status" invisible="not is_late">This order is late.</div><div class="alert alert-info" role="status" invisible="not care_note"><field name="care_note" nolabel="1"/></div>
+    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+    <group><group><field name="customer_id" readonly="state != 'draft'"/><field name="phone"/><field name="partner_id" readonly="state != 'draft'"/><field name="parent_id" invisible="not parent_id"/><field name="note"/></group>
+        <group><field name="branch_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="staff_id" options="{'no_create': True}"/><field name="express" readonly="bill_state != 'open' or state == 'cancelled'"/><field name="promised_at"/><field name="received_at" invisible="not received_at"/><field name="ready_at" invisible="not ready_at"/><field name="ready_told" invisible="not ready_told"/><field name="reminded_at" invisible="not reminded_at"/><field name="delivered_at" invisible="not delivered_at"/><field name="receiver" invisible="not receiver"/><field name="monthly_id" invisible="not monthly_id"/></group></group>
+    <notebook>
+        <page string="Garments" name="lines"><field name="line_ids" readonly="bill_state != 'open' or state == 'cancelled'">
+                <tree><control><create name="add_garment" string="Add a garment"/><create name="add_product" string="Add a product" context="{'default_kind': 'product'}"/><create name="add_package" string="Add a package" context="{'default_kind': 'package'}"/><create name="add_plan" string="Add a member plan" context="{'default_kind': 'plan'}"/><create name="add_fee" string="Add a fee" context="{'default_kind': 'fee'}"/></control>
+                    <field name="sequence" widget="handle"/><field name="name"/><field name="pieces"/><field name="quantity"/><field name="unit" optional="show"/><field name="extra_ids" widget="many2many_tags" optional="show"/><field name="price_unit"/><field name="discount" optional="hide"/><field name="package_id" optional="hide"/><field name="tax_ids" widget="many2many_tags" optional="show"/><field name="price_total" string="Amount"/><field name="kind" column_invisible="1"/><field name="currency_id" column_invisible="1"/></tree>
+                <form><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="unit" invisible="1"/>
+                    <group><group><field name="kind"/><field name="garment_id" invisible="kind != 'service'" required="kind == 'service'" options="{'no_create': True}"/><field name="service_id" invisible="kind != 'service'" required="kind == 'service'" options="{'no_create': True}"/><field name="product_id" invisible="kind != 'product'" required="kind == 'product'" options="{'no_create': True}"/><field name="package_sold_id" invisible="kind != 'package'" required="kind == 'package'" options="{'no_create': True}"/><field name="plan_id" invisible="kind != 'plan'" required="kind == 'plan'" options="{'no_create': True}"/><field name="name"/><field name="extra_ids" invisible="kind != 'service'" widget="many2many_tags" options="{'no_create': True}"/></group>
+                        <group><field name="pieces" invisible="kind != 'service'"/><field name="weight" invisible="kind != 'service' or unit != 'kg'"/><field name="width" invisible="kind != 'service' or unit not in ('sqm', 'sqft')"/><field name="length" invisible="kind != 'service' or unit not in ('sqm', 'sqft')"/><field name="quantity" readonly="kind == 'service'"/><field name="price_unit"/><field name="discount" invisible="kind == 'fee'"/><field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/></group></group></sheet></form></field>
+            <group><group><field name="discount_note" invisible="not discount_note"/><field name="code_offer_id" invisible="not code_offer_id"/><field name="no_offer" readonly="bill_state != 'open' or state == 'cancelled'" invisible="code_offer_id"/><field name="bonus_use" invisible="monthly or (not credit_bonus and not bonus_use)" readonly="bill_state != 'open' or state == 'cancelled'"/><field name="paid_use" invisible="monthly or (not credit_paid and not paid_use)" readonly="bill_state != 'open' or state == 'cancelled'"/></group>
+            <group class="oe_subtotal_footer"><field name="amount_before" invisible="not amount_off and not bonus_applied"/><field name="amount_off" invisible="not amount_off"/><field name="bonus_applied" invisible="not bonus_applied"/><field name="amount_untaxed"/><field name="amount_tax"/><field name="amount_total" class="oe_subtotal_footer_separator"/><field name="amount_paid" invisible="not amount_paid"/><field name="balance" class="fw-bold" invisible="monthly"/></group></group>
+        </page>
+        <page string="Tags" name="tags" invisible="not piece_ids"><field name="piece_ids"><tree create="false" delete="false" editable="bottom"><field name="name"/><field name="garment_id" readonly="1"/><field name="part" optional="show"/><field name="count"/><field name="color"/><field name="brand"/><field name="defect_ids" widget="many2many_tags" options="{'color_field': 'color'}"/><field name="where"/><button name="action_open" string="Open" type="object"/></tree></field></page>
+        <page string="Payments" name="payments"><field name="payment_ids"><tree><field name="date"/><field name="name"/><field name="journal_id"/><field name="payment_type"/><field name="amount"/><field name="state" string="Status"/><field name="currency_id" column_invisible="1"/></tree></field></page>
+        <page string="Credit Used" name="credit" invisible="not credit_use_ids"><field name="credit_use_ids"><tree><field name="credit_id"/><field name="kind"/><field name="amount"/><field name="currency_id" column_invisible="1"/></tree></field></page>
+        <page string="Earnings" name="commission" groups="scidecs_laundry.group_laundry_manager"><field name="commission_ids" readonly="1"><tree><field name="staff_id"/><field name="kind"/><field name="name"/><field name="rate"/><field name="amount" sum="Total"/><field name="currency_id" column_invisible="1"/></tree></field></page>
+    </notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_laundry_order_search" model="ir.ui.view">
+        <field name="name">laundry.order.search</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="customer_id" filter_domain="['|', ('customer_id.name', 'ilike', self), ('customer_id.phone', 'ilike', self)]"/><field name="piece_ids" string="Tag" filter_domain="[('piece_ids.name', 'ilike', self)]"/><field name="invoice_id"/>
+    <filter name="here" string="Not Handed Over" domain="[('state', 'in', ('draft', 'work', 'ready', 'part'))]"/><filter name="late" string="Late" domain="[('state', 'in', ('work', 'part')), ('all_ready', '=', False), ('promised_at', '&lt;', context_today().strftime('%Y-%m-%d'))]"/><filter name="ready" string="Ready" domain="[('all_ready', '=', True)]"/>
+    <separator/><filter name="due" string="To Pay" domain="[('balance', '&gt;', 0)]"/><filter name="back" string="Money to Give Back" domain="[('balance', '&lt;', 0)]"/><filter name="express" string="Express" domain="[('express', '=', True)]"/><separator/><filter name="month" string="Received" date="received_at"/><group><filter name="by_state" string="Status" context="{'group_by': 'state'}"/><filter name="by_customer" string="Customer" context="{'group_by': 'customer_id'}"/><filter name="by_branch" string="Shop" context="{'group_by': 'branch_id'}"/><filter name="by_offer" string="Offer" context="{'group_by': 'offer_id'}"/><filter name="by_received_at_day" string="Day" context="{'group_by': 'received_at:day'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_laundry_order_pivot" model="ir.ui.view">
+        <field name="name">laundry.order.pivot</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+<pivot><field name="received_at" interval="month" type="row"/><field name="branch_id" type="col"/><field name="hours" type="measure"/><field name="piece_count" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_laundry_order_graph" model="ir.ui.view">
+        <field name="name">laundry.order.graph</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+<graph type="bar"><field name="received_at" interval="week"/><field name="hours" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_laundry_order_calendar" model="ir.ui.view">
+        <field name="name">laundry.order.calendar</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+<calendar date_start="promised_at" color="branch_id" mode="week"><field name="customer_id"/><field name="piece_count"/><field name="state"/></calendar>
+        </field>
+    </record>
+    <record id="action_laundry_order" model="ir.actions.act_window">
+        <field name="name">Orders</field><field name="res_model">laundry.order</field><field name="view_mode">tree,kanban,form,calendar</field>
+        <field name="context">{'search_default_here': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No orders yet</p><p>Take the first one on the counter screen.</p></field>
+    </record>
+    <record id="action_laundry_order_turnaround" model="ir.actions.act_window">
+        <field name="name">Time Until Ready</field><field name="res_model">laundry.order</field><field name="view_mode">graph,pivot,tree</field>
+        <field name="domain">[('ready_at', '!=', False)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing to show yet</p><p>Hours from receiving an order until everything was ready.</p></field>
+    </record>
+    <record id="view_laundry_order_line_list" model="ir.ui.view">
+        <field name="name">laundry.order.line.list</field>
+        <field name="model">laundry.order.line</field>
+        <field name="arch" type="xml">
+<tree create="false" edit="false"><field name="date"/><field name="order_id"/><field name="customer_id"/><field name="kind"/><field name="name"/><field name="pieces" sum="Pieces"/><field name="quantity" optional="hide"/><field name="price_subtotal" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_order_line_pivot" model="ir.ui.view">
+        <field name="name">laundry.order.line.pivot</field>
+        <field name="model">laundry.order.line</field>
+        <field name="arch" type="xml">
+<pivot><field name="service_id" type="row"/><field name="date" interval="month" type="col"/><field name="pieces" type="measure"/><field name="price_subtotal" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_laundry_order_line_graph" model="ir.ui.view">
+        <field name="name">laundry.order.line.graph</field>
+        <field name="model">laundry.order.line</field>
+        <field name="arch" type="xml">
+<graph type="bar"><field name="date" interval="month"/><field name="service_id"/><field name="price_subtotal" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_laundry_order_line_search" model="ir.ui.view">
+        <field name="name">laundry.order.line.search</field>
+        <field name="model">laundry.order.line</field>
+        <field name="arch" type="xml">
+<search><field name="customer_id"/><field name="garment_id"/><field name="service_id"/><filter name="month" string="Date" date="date"/><filter name="invoiced" string="Invoiced" domain="[('bill_state', '=', 'done')]"/><group><filter name="by_service" string="Service" context="{'group_by': 'service_id'}"/><filter name="by_garment" string="Garment" context="{'group_by': 'garment_id'}"/><filter name="by_category" string="Category" context="{'group_by': 'category_id'}"/><filter name="by_customer" string="Customer" context="{'group_by': 'customer_id'}"/><filter name="by_branch" string="Shop" context="{'group_by': 'branch_id'}"/><filter name="by_date_month" string="Month" context="{'group_by': 'date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_order_line" model="ir.actions.act_window">
+        <field name="name">Sales</field><field name="res_model">laundry.order.line</field><field name="view_mode">graph,pivot,tree</field>
+        <field name="domain">[('order_state', 'not in', ('draft', 'cancelled'))]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No sales yet</p><p>Received orders are counted here.</p></field>
+    </record>
+    <record id="view_laundry_claim_list" model="ir.ui.view">
+        <field name="name">laundry.claim.list</field>
+        <field name="model">laundry.claim</field>
+        <field name="arch" type="xml">
+<tree><field name="name"/><field name="date"/><field name="order_id"/><field name="customer_id"/><field name="kind"/><field name="asked" optional="show"/><field name="amount" sum="Agreed"/><field name="state" widget="badge" decoration-info="state == 'new'" decoration-warning="state == 'approved'" decoration-success="state == 'settled'"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_claim_form" model="ir.ui.view">
+        <field name="name">laundry.claim.form</field>
+        <field name="model">laundry.claim</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="state != 'new' or not id" groups="scidecs_laundry.group_laundry_manager"/><button name="action_reject" string="Reject" type="object" invisible="state != 'new' or not id" groups="scidecs_laundry.group_laundry_manager"/><button name="action_settle" string="Settle" type="object" class="btn-primary" invisible="state != 'approved'" groups="scidecs_laundry.group_laundry_manager"/><field name="state" widget="statusbar" statusbar_visible="new,approved,settled"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="order_id" readonly="state != 'new'" options="{'no_create': True}"/><field name="customer_id"/><field name="piece_id" readonly="state != 'new'" options="{'no_create': True}"/><field name="count" readonly="state != 'new'"/><field name="kind" readonly="state != 'new'"/><field name="date"/></group>
+        <group><field name="limit"/><field name="asked"/><field name="amount" readonly="state != 'new'"/><field name="settle" readonly="state != 'new'"/><field name="stage_id" options="{'no_create': True}"/><field name="staff_id" options="{'no_create': True}"/><field name="invoice_id" invisible="not invoice_id"/><field name="credit_id" invisible="not credit_id"/></group></group>
+    <notebook><page string="What Happened" name="text"><field name="description" placeholder="What the customer says, and what you found"/></page>
+    <page string="Photos" name="photos"><field name="photo_ids" mode="kanban"><kanban><field name="id"/><templates><t t-name="kanban-box"><div class="oe_kanban_global_click"><field name="image" widget="image" options="{'size': [180, 180]}"/><field name="name"/></div></t></templates></kanban><form><group><field name="image" widget="image"/><field name="name"/><field name="company_id" invisible="1"/></group></form></field></page></notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_laundry_claim_search" model="ir.ui.view">
+        <field name="name">laundry.claim.search</field>
+        <field name="model">laundry.claim</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="customer_id"/><field name="order_id"/><filter name="open" string="Open" domain="[('state', 'in', ('new', 'approved'))]"/><group><filter name="by_kind" string="What Happened" context="{'group_by': 'kind'}"/><filter name="by_stage" string="Stage" context="{'group_by': 'stage_id'}"/><filter name="by_customer" string="Customer" context="{'group_by': 'customer_id'}"/><filter name="by_date_month" string="Month" context="{'group_by': 'date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_laundry_claim_pivot" model="ir.ui.view">
+        <field name="name">laundry.claim.pivot</field>
+        <field name="model">laundry.claim</field>
+        <field name="arch" type="xml">
+<pivot><field name="kind" type="row"/><field name="date" interval="month" type="col"/><field name="amount" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_laundry_claim" model="ir.actions.act_window">
+        <field name="name">Claims</field><field name="res_model">laundry.claim</field><field name="view_mode">tree,form,pivot</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No claims</p><p>Start one from the order when something is lost, damaged or swapped.</p></field>
+    </record>
+</odoo>

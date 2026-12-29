@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_customer_list" model="ir.ui.view">
+        <field name="name">laundry.customer.list</field>
+        <field name="model">laundry.customer</field>
+        <field name="arch" type="xml">
+<tree><field name="name"/><field name="phone"/><field name="kind" optional="show"/><field name="open_count"/><field name="last_order" widget="date"/><field name="owes"/><field name="credit_total" optional="show"/><field name="route_id" optional="hide"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_customer_kanban" model="ir.ui.view">
+        <field name="name">laundry.customer.kanban</field>
+        <field name="model">laundry.customer</field>
+        <field name="arch" type="xml">
+<kanban><field name="currency_id"/><templates><t t-name="kanban-box"><div class="oe_kanban_global_click"><field name="name" class="fw-bold fs-5"/><field name="phone"/><div t-if="record.open_count.raw_value"><field name="open_count"/> orders here</div><div t-if="record.owes.raw_value" class="text-danger">Owes <field name="owes"/></div></div></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_laundry_customer_form" model="ir.ui.view">
+        <field name="name">laundry.customer.form</field>
+        <field name="model">laundry.customer</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_new_order" string="New Order" type="object" class="btn-primary" invisible="not id"/><button name="action_topup" string="Add Credit" type="object" invisible="not id"/><button name="action_pickup" string="Plan Pickup" type="object" invisible="not id"/>
+        <button name="%(action_laundry_credit_change)d" string="Change Credit" type="action" context="{'default_customer_id': id}" invisible="not credit_paid and not credit_bonus" groups="scidecs_laundry.group_laundry_manager"/><button name="action_whatsapp" string="WhatsApp" type="object" invisible="not phone"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><field name="is_manager" invisible="1"/><field name="credit_paid" invisible="1"/><field name="credit_bonus" invisible="1"/><field name="duplicate_count" invisible="1"/>
+    <div class="oe_button_box" name="button_box"><button name="action_view_orders" type="object" class="oe_stat_button"><field name="order_count" widget="statinfo" string="Orders"/></button>
+        <button name="action_view_credit" type="object" class="oe_stat_button"><div class="o_stat_info"><span class="o_stat_value"><field name="credit_total"/></span><span class="o_stat_text">Credit</span></div></button>
+        <button name="action_view_linen" type="object" class="oe_stat_button" invisible="kind != 'business'"><div class="o_stat_info"><span class="o_stat_text">Linen</span></div></button></div>
+    <div class="alert alert-warning" role="status" invisible="not duplicate_count">Another customer has the same phone number. <button name="action_view_duplicates" string="Show" type="object" class="btn btn-link p-0 align-baseline"/></div>
+    <div class="oe_title"><h1><field name="name" placeholder="Name"/></h1></div>
+    <group><group><field name="kind" widget="radio" options="{'horizontal': true}"/><field name="phone" widget="phone"/><field name="email" widget="email"/><field name="marketing_ok"/></group><group><field name="branch_id" options="{'no_create': True}"/><field name="extra_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="note" placeholder="For example: fold shirts, no bleach"/></group></group>
+    <notebook>
+        <page string="Pickup and Delivery" name="address"><group><group><field name="street"/><field name="street2"/></group><group><field name="route_id"/><field name="door_note"/></group></group></page>
+        <page string="Money" name="money"><group><group><field name="price_list_id" readonly="not is_manager"/><field name="monthly" readonly="not is_manager"/><field name="pay_later_limit" readonly="not is_manager"/></group><group><field name="spent"/><field name="owes"/><field name="membership_id" invisible="not membership_id"/><field name="partner_id"/></group></group></page>
+        <page string="Packages and Plans" name="packages"><field name="package_ids" readonly="1"><tree><field name="package_id"/><field name="date"/><field name="expiry"/><field name="quantity"/><field name="left"/><field name="state" widget="badge"/></tree></field><field name="membership_ids" readonly="1"><tree><field name="plan_id"/><field name="date_from"/><field name="date_to"/><field name="cancelled" optional="hide"/></tree></field></page>
+    </notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_laundry_customer_search" model="ir.ui.view">
+        <field name="name">laundry.customer.search</field>
+        <field name="model">laundry.customer</field>
+        <field name="arch" type="xml">
+<search><field name="name" string="Name or Phone" filter_domain="['|', ('name', 'ilike', self), ('phone', 'ilike', self)]"/><field name="route_id"/><filter name="business" string="Business" domain="[('kind', '=', 'business')]"/><filter name="monthly" string="Monthly Invoice" domain="[('monthly', '=', True)]"/><filter name="old" string="Archived" domain="[('active', '=', False)]"/><group><filter name="by_kind" string="Type" context="{'group_by': 'kind'}"/><filter name="by_route" string="Route" context="{'group_by': 'route_id'}"/><filter name="by_branch" string="Shop" context="{'group_by': 'branch_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_customer" model="ir.actions.act_window">
+        <field name="name">Customers</field><field name="res_model">laundry.customer</field><field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No customers yet</p><p>The counter adds them while taking the first order.</p></field>
+    </record>
+    <record id="view_laundry_linen_list" model="ir.ui.view">
+        <field name="name">laundry.linen.list</field>
+        <field name="model">laundry.linen</field>
+        <field name="arch" type="xml">
+<tree><field name="date"/><field name="customer_id"/><field name="garment_id"/><field name="kind"/><field name="quantity"/><field name="with_us" sum="With Us"/><field name="with_them" sum="With the Customer"/><field name="order_id" optional="show"/><field name="note" optional="hide"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_linen_form" model="ir.ui.view">
+        <field name="name">laundry.linen.form</field>
+        <field name="model">laundry.linen</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><group><group><field name="customer_id" options="{'no_create': True}"/><field name="garment_id" options="{'no_create': True}"/><field name="date"/></group><group><field name="kind"/><field name="quantity"/><field name="order_id" invisible="not order_id"/><field name="note"/></group></group></sheet></form>
+        </field>
+    </record>
+    <record id="view_laundry_linen_pivot" model="ir.ui.view">
+        <field name="name">laundry.linen.pivot</field>
+        <field name="model">laundry.linen</field>
+        <field name="arch" type="xml">
+<pivot><field name="customer_id" type="row"/><field name="garment_id" type="row"/><field name="with_us" type="measure"/><field name="with_them" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_laundry_linen_search" model="ir.ui.view">
+        <field name="name">laundry.linen.search</field>
+        <field name="model">laundry.linen</field>
+        <field name="arch" type="xml">
+<search><field name="customer_id"/><field name="garment_id"/><filter name="lost" string="Lost or Not Found" domain="[('kind', 'in', ('lost', 'count'))]"/><group><filter name="by_customer" string="Customer" context="{'group_by': 'customer_id'}"/><filter name="by_garment" string="Item" context="{'group_by': 'garment_id'}"/><filter name="by_kind" string="What" context="{'group_by': 'kind'}"/><filter name="by_date_month" string="Month" context="{'group_by': 'date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_linen" model="ir.actions.act_window">
+        <field name="name">Linen Balance</field><field name="res_model">laundry.linen</field><field name="view_mode">pivot,tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No counted linen yet</p><p>Mark a garment as Counted Linen. Orders of business customers then keep the balance.</p></field>
+    </record>
+    <record id="view_laundry_monthly_list" model="ir.ui.view">
+        <field name="name">laundry.monthly.list</field>
+        <field name="model">laundry.monthly</field>
+        <field name="arch" type="xml">
+<tree><field name="customer_id"/><field name="date_from"/><field name="date_to"/><field name="order_count"/><field name="amount" sum="Total"/><field name="balance" sum="To Pay"/><field name="invoice_id" optional="show"/><field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'done'"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_laundry_monthly_form" model="ir.ui.view">
+        <field name="name">laundry.monthly.form</field>
+        <field name="model">laundry.monthly</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_collect" string="Collect Orders" type="object" class="btn-primary" invisible="state != 'draft' or not id" groups="scidecs_laundry.group_laundry_manager"/><button name="action_invoice" string="Make Invoice" type="object" class="btn-primary" invisible="state != 'draft' or not order_ids" confirm="Make one invoice for these orders?" groups="scidecs_laundry.group_laundry_manager"/>
+        <button name="action_pay" string="Take Payment" type="object" class="btn-primary" invisible="balance &lt;= 0"/><button name="action_print" string="Print" type="object" invisible="not order_ids"/><button name="action_reopen" string="Reopen" type="object" invisible="state != 'done'" confirm="Open this month again? The invoice must be cancelled or credited first." groups="scidecs_laundry.group_laundry_manager"/><field name="state" widget="statusbar"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><div class="oe_button_box" name="button_box"><button name="action_view_invoice" type="object" class="oe_stat_button" invisible="not invoice_id"><div class="o_stat_info"><span class="o_stat_text">Invoice</span></div></button></div><field name="invoice_id" invisible="1"/>
+    <div class="oe_title"><h1><field name="name"/></h1></div><group><group><field name="customer_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="branch_id" readonly="state != 'draft'" options="{'no_create': True}"/></group><group><field name="date_from" readonly="state != 'draft'"/><field name="date_to" readonly="state != 'draft'"/><field name="amount"/><field name="balance" invisible="state != 'done'"/></group></group>
+    <notebook><page string="Orders" name="orders"><field name="order_ids"><tree><field name="name"/><field name="received_at"/><field name="delivered_at"/><field name="piece_count" sum="Pieces"/><field name="amount_total" sum="Total"/><field name="currency_id" column_invisible="1"/></tree></field></page>
+    <page string="Payments" name="payments" invisible="not payment_ids"><field name="payment_ids"><tree><field name="date"/><field name="name"/><field name="journal_id"/><field name="amount"/><field name="currency_id" column_invisible="1"/></tree></field></page></notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_laundry_monthly_search" model="ir.ui.view">
+        <field name="name">laundry.monthly.search</field>
+        <field name="model">laundry.monthly</field>
+        <field name="arch" type="xml">
+<search><field name="customer_id"/><filter name="open" string="Not Invoiced" domain="[('state', '=', 'draft')]"/><filter name="due" string="To Pay" domain="[('balance', '&gt;', 0)]"/><group><filter name="by_customer" string="Customer" context="{'group_by': 'customer_id'}"/><filter name="by_date_to_month" string="Month" context="{'group_by': 'date_to:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_laundry_monthly" model="ir.actions.act_window">
+        <field name="name">Monthly Invoices</field><field name="res_model">laundry.monthly</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">One invoice for a month of orders</p><p>For customers marked as One Invoice per Month.</p></field>
+    </record>
+</odoo>

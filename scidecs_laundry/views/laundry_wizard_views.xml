@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_payment_form" model="ir.ui.view">
+        <field name="name">laundry.payment.form</field>
+        <field name="model">laundry.payment</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="refund" invisible="1"/><field name="order_id" invisible="1"/><field name="monthly_id" invisible="1"/>
+    <div class="alert alert-warning" role="status" invisible="not refund">More was paid than the order comes to. This gives the difference back.</div>
+    <group><field name="balance"/></group>
+    <field name="line_ids"><tree editable="bottom"><field name="journal_id" options="{'no_create': True, 'no_open': True}"/><field name="amount"/><field name="reference"/><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/></tree></field>
+    <group class="oe_subtotal_footer"><field name="left"/></group><footer><button name="action_pay" string="Save Payment" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_topup_form" model="ir.ui.view">
+        <field name="name">laundry.topup.form</field>
+        <field name="model">laundry.topup</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><group><group><field name="customer_id" options="{'no_create': True}"/><field name="plan_id" options="{'no_create': True}"/><field name="amount"/><field name="bonus" invisible="not plan_id"/></group><group><field name="journal_id" options="{'no_create': True, 'no_open': True}"/><field name="reference"/><field name="staff_id" options="{'no_create': True}"/></group></group><footer><button name="action_topup" string="Take Payment and Add Credit" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="action_laundry_topup" model="ir.actions.act_window">
+        <field name="name">Add Credit</field><field name="res_model">laundry.topup</field><field name="view_mode">form</field><field name="target">new</field>
+    </record>
+    <record id="view_laundry_credit_change_form" model="ir.ui.view">
+        <field name="name">laundry.credit.change.form</field>
+        <field name="model">laundry.credit.change</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><group><group><field name="customer_id"/><field name="credit_paid"/><field name="credit_bonus"/><field name="what" widget="radio"/></group><group><field name="amount"/><field name="target_id" invisible="what != 'transfer'" options="{'no_create': True}"/><field name="journal_id" invisible="what != 'refund'" options="{'no_create': True}"/><field name="days" invisible="what != 'bonus'"/><field name="reason" invisible="what != 'bonus'"/></group></group><footer><button name="action_apply" string="Save" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="action_laundry_credit_change" model="ir.actions.act_window">
+        <field name="name">Change Credit</field><field name="res_model">laundry.credit.change</field><field name="view_mode">form</field><field name="target">new</field>
+    </record>
+    <record id="view_laundry_code_form" model="ir.ui.view">
+        <field name="name">laundry.code.form</field>
+        <field name="model">laundry.code</field>
+        <field name="arch" type="xml">
+<form><field name="order_id" invisible="1"/><group><field name="code"/></group><footer><button name="action_use" string="Use Code" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_staff_payment_form" model="ir.ui.view">
+        <field name="name">laundry.staff.payment.form</field>
+        <field name="model">laundry.staff.payment</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="statement_id" invisible="1"/><group><group><field name="staff_id" invisible="statement_id" required="not statement_id" options="{'no_create': True}"/><field name="to_pay" invisible="not statement_id"/><field name="amount" invisible="statement_id"/></group><group><field name="journal_id" options="{'no_create': True}"/><field name="note" invisible="statement_id"/></group></group><footer><button name="action_pay" string="Pay" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="action_laundry_staff_payment" model="ir.actions.act_window">
+        <field name="name">Give Advance</field><field name="res_model">laundry.staff.payment</field><field name="view_mode">form</field><field name="target">new</field>
+    </record>
+    <record id="view_laundry_handover_form" model="ir.ui.view">
+        <field name="name">laundry.handover.form</field>
+        <field name="model">laundry.handover</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="order_id" invisible="1"/>
+    <div class="alert alert-warning" role="status" invisible="not waiting">Not ready yet: <field name="waiting" readonly="1" nolabel="1" class="d-inline"/></div>
+    <div class="alert alert-info" role="status" invisible="not storage_due">Storage of <field name="storage_due" readonly="1" class="d-inline"/> is not charged yet. <button name="action_storage" string="Charge It" type="object" class="btn btn-link p-0 align-baseline"/></div>
+    <group><group><field name="customer_id" readonly="1"/><field name="receiver" placeholder="Someone else, if not the customer"/></group><group><field name="due"/><field name="amount"/><field name="journal_id" invisible="not amount" options="{'no_create': True, 'no_open': True}"/></group></group>
+    <field name="piece_ids"><tree create="false" edit="false"><field name="name"/><field name="garment_id"/><field name="part"/><field name="count"/><field name="color"/><field name="rack_id"/></tree></field>
+    <p class="text-muted">Take a tag off the list when the customer collects only a part today.</p><footer><button name="action_done" string="Hand Over" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_rewash_form" model="ir.ui.view">
+        <field name="name">laundry.rewash.form</field>
+        <field name="model">laundry.rewash</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><group><field name="piece_ids" widget="many2many_tags" readonly="1" force_save="1"/><field name="reason" placeholder="For example: collar still dirty"/><field name="stage_id" options="{'no_create': True}"/></group><footer><button name="action_apply" string="Send Back" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_split_form" model="ir.ui.view">
+        <field name="name">laundry.split.form</field>
+        <field name="model">laundry.split</field>
+        <field name="arch" type="xml">
+<form><group><field name="piece_id" readonly="1" force_save="1"/><field name="count"/><field name="number"/></group><p class="text-muted">The new tag gets its own barcode. Print it and put it on the pieces you take out.</p><footer><button name="action_apply" string="Split" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_transfer_count_form" model="ir.ui.view">
+        <field name="name">laundry.transfer.count.form</field>
+        <field name="model">laundry.transfer.count</field>
+        <field name="arch" type="xml">
+<form><group><field name="transfer_id" readonly="1" force_save="1"/><field name="number"/></group><p class="text-muted">The number must be the same as on the sheet. If it is not, scan the tags to see what is missing.</p><footer><button name="action_apply" string="Everything Arrived" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_stop_done_form" model="ir.ui.view">
+        <field name="name">laundry.stop.done.form</field>
+        <field name="model">laundry.stop.done</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="stop_id" invisible="1"/><field name="kind" invisible="1"/><field name="allowed_ids" invisible="1"/>
+    <group><field name="address"/></group>
+    <group invisible="kind != 'pickup'"><field name="bags"/><field name="pieces"/><field name="note"/></group>
+    <group invisible="kind != 'delivery'"><field name="to_collect"/><field name="amount"/><field name="way" invisible="not amount" required="amount"/><field name="receiver"/><field name="piece_ids" widget="many2many_tags" domain="[('id', 'in', allowed_ids)]" options="{'no_create': True}"/></group><footer><button name="action_done" string="Done" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_stop_failed_form" model="ir.ui.view">
+        <field name="name">laundry.stop.failed.form</field>
+        <field name="model">laundry.stop.failed</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="stop_id" invisible="1"/><group><field name="why" widget="radio"/><field name="text"/><field name="date"/><field name="slot_id" invisible="not date" options="{'no_create': True}"/></group><footer><button name="action_apply" string="Save" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="action_laundry_stop_failed" model="ir.actions.act_window">
+        <field name="name">Not Possible Today</field><field name="res_model">laundry.stop.failed</field><field name="view_mode">form</field><field name="target">new</field>
+    </record>
+    <record id="view_laundry_claim_settle_form" model="ir.ui.view">
+        <field name="name">laundry.claim.settle.form</field>
+        <field name="model">laundry.claim.settle</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><group><field name="claim_id" readonly="1" force_save="1"/><field name="amount"/><field name="journal_id" options="{'no_create': True}"/></group><p class="text-muted">A credit note is made without tax. What the customer still owes on the invoice is lowered first; the rest is given back.</p><footer><button name="action_apply" string="Settle" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_laundry_linen_count_form" model="ir.ui.view">
+        <field name="name">laundry.linen.count.form</field>
+        <field name="model">laundry.linen.count</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><group><group><field name="customer_id" options="{'no_create': True}"/></group><group><field name="charge"/></group></group>
+    <field name="line_ids"><tree editable="bottom"><field name="garment_id" options="{'no_create': True}"/><field name="expected"/><field name="counted"/><field name="price" column_invisible="not parent.charge"/></tree></field><footer><button name="action_apply" string="Save Count" type="object" class="btn-primary"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="action_laundry_linen_count" model="ir.actions.act_window">
+        <field name="name">Linen Count</field><field name="res_model">laundry.linen.count</field><field name="view_mode">form</field><field name="target">new</field>
+    </record>
+</odoo>
