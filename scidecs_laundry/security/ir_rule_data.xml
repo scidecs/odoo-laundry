@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_laundry_branch_company" model="ir.rule">
+        <field name="name">laundry.branch: own companies</field>
+        <field name="model_id" ref="model_laundry_branch"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_stage_company" model="ir.rule">
+        <field name="name">laundry.stage: own companies</field>
+        <field name="model_id" ref="model_laundry_stage"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_service_company" model="ir.rule">
+        <field name="name">laundry.service: own companies</field>
+        <field name="model_id" ref="model_laundry_service"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_garment_category_company" model="ir.rule">
+        <field name="name">laundry.garment.category: own companies</field>
+        <field name="model_id" ref="model_laundry_garment_category"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_garment_company" model="ir.rule">
+        <field name="name">laundry.garment: own companies</field>
+        <field name="model_id" ref="model_laundry_garment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_price_list_company" model="ir.rule">
+        <field name="name">laundry.price.list: own companies</field>
+        <field name="model_id" ref="model_laundry_price_list"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_price_company" model="ir.rule">
+        <field name="name">laundry.price: own companies</field>
+        <field name="model_id" ref="model_laundry_price"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_machine_company" model="ir.rule">
+        <field name="name">laundry.machine: own companies</field>
+        <field name="model_id" ref="model_laundry_machine"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_program_company" model="ir.rule">
+        <field name="name">laundry.program: own companies</field>
+        <field name="model_id" ref="model_laundry_program"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_program_chemical_company" model="ir.rule">
+        <field name="name">laundry.program.chemical: own companies</field>
+        <field name="model_id" ref="model_laundry_program_chemical"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_staff_company" model="ir.rule">
+        <field name="name">laundry.staff: own companies</field>
+        <field name="model_id" ref="model_laundry_staff"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_route_company" model="ir.rule">
+        <field name="name">laundry.route: own companies</field>
+        <field name="model_id" ref="model_laundry_route"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_slot_company" model="ir.rule">
+        <field name="name">laundry.slot: own companies</field>
+        <field name="model_id" ref="model_laundry_slot"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_package_company" model="ir.rule">
+        <field name="name">laundry.package: own companies</field>
+        <field name="model_id" ref="model_laundry_package"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_plan_company" model="ir.rule">
+        <field name="name">laundry.plan: own companies</field>
+        <field name="model_id" ref="model_laundry_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_rack_company" model="ir.rule">
+        <field name="name">laundry.rack: own companies</field>
+        <field name="model_id" ref="model_laundry_rack"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_extra_company" model="ir.rule">
+        <field name="name">laundry.extra: own companies</field>
+        <field name="model_id" ref="model_laundry_extra"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_defect_company" model="ir.rule">
+        <field name="name">laundry.defect: own companies</field>
+        <field name="model_id" ref="model_laundry_defect"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_customer_company" model="ir.rule">
+        <field name="name">laundry.customer: own companies</field>
+        <field name="model_id" ref="model_laundry_customer"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_order_company" model="ir.rule">
+        <field name="name">laundry.order: own companies</field>
+        <field name="model_id" ref="model_laundry_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_order_line_company" model="ir.rule">
+        <field name="name">laundry.order.line: own companies</field>
+        <field name="model_id" ref="model_laundry_order_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_piece_company" model="ir.rule">
+        <field name="name">laundry.piece: own companies</field>
+        <field name="model_id" ref="model_laundry_piece"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_photo_company" model="ir.rule">
+        <field name="name">laundry.photo: own companies</field>
+        <field name="model_id" ref="model_laundry_photo"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_move_company" model="ir.rule">
+        <field name="name">laundry.move: own companies</field>
+        <field name="model_id" ref="model_laundry_move"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_batch_company" model="ir.rule">
+        <field name="name">laundry.batch: own companies</field>
+        <field name="model_id" ref="model_laundry_batch"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_batch_chemical_company" model="ir.rule">
+        <field name="name">laundry.batch.chemical: own companies</field>
+        <field name="model_id" ref="model_laundry_batch_chemical"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_transfer_company" model="ir.rule">
+        <field name="name">laundry.transfer: own companies</field>
+        <field name="model_id" ref="model_laundry_transfer"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_transfer_line_company" model="ir.rule">
+        <field name="name">laundry.transfer.line: own companies</field>
+        <field name="model_id" ref="model_laundry_transfer_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_stop_company" model="ir.rule">
+        <field name="name">laundry.stop: own companies</field>
+        <field name="model_id" ref="model_laundry_stop"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_stop_own" model="ir.rule">
+        <field name="name">laundry.stop: own work</field>
+        <field name="model_id" ref="model_laundry_stop"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_staff'))]"/>
+    </record>
+    <record id="rule_laundry_stop_all" model="ir.rule">
+        <field name="name">laundry.stop: all</field>
+        <field name="model_id" ref="model_laundry_stop"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_counter'))]"/>
+    </record>
+    <record id="rule_laundry_claim_company" model="ir.rule">
+        <field name="name">laundry.claim: own companies</field>
+        <field name="model_id" ref="model_laundry_claim"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_linen_company" model="ir.rule">
+        <field name="name">laundry.linen: own companies</field>
+        <field name="model_id" ref="model_laundry_linen"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_monthly_company" model="ir.rule">
+        <field name="name">laundry.monthly: own companies</field>
+        <field name="model_id" ref="model_laundry_monthly"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_topup_plan_company" model="ir.rule">
+        <field name="name">laundry.topup.plan: own companies</field>
+        <field name="model_id" ref="model_laundry_topup_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_credit_company" model="ir.rule">
+        <field name="name">laundry.credit: own companies</field>
+        <field name="model_id" ref="model_laundry_credit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_credit_use_company" model="ir.rule">
+        <field name="name">laundry.credit.use: own companies</field>
+        <field name="model_id" ref="model_laundry_credit_use"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_customer_package_company" model="ir.rule">
+        <field name="name">laundry.customer.package: own companies</field>
+        <field name="model_id" ref="model_laundry_customer_package"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_membership_company" model="ir.rule">
+        <field name="name">laundry.membership: own companies</field>
+        <field name="model_id" ref="model_laundry_membership"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_offer_company" model="ir.rule">
+        <field name="name">laundry.offer: own companies</field>
+        <field name="model_id" ref="model_laundry_offer"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_pay_plan_company" model="ir.rule">
+        <field name="name">laundry.pay.plan: own companies</field>
+        <field name="model_id" ref="model_laundry_pay_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_pay_rule_company" model="ir.rule">
+        <field name="name">laundry.pay.rule: own companies</field>
+        <field name="model_id" ref="model_laundry_pay_rule"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_commission_company" model="ir.rule">
+        <field name="name">laundry.commission: own companies</field>
+        <field name="model_id" ref="model_laundry_commission"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_commission_own" model="ir.rule">
+        <field name="name">laundry.commission: own work</field>
+        <field name="model_id" ref="model_laundry_commission"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_staff'))]"/>
+    </record>
+    <record id="rule_laundry_commission_all" model="ir.rule">
+        <field name="name">laundry.commission: all</field>
+        <field name="model_id" ref="model_laundry_commission"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_manager'))]"/>
+    </record>
+    <record id="rule_laundry_pay_statement_company" model="ir.rule">
+        <field name="name">laundry.pay.statement: own companies</field>
+        <field name="model_id" ref="model_laundry_pay_statement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_pay_statement_own" model="ir.rule">
+        <field name="name">laundry.pay.statement: own work</field>
+        <field name="model_id" ref="model_laundry_pay_statement"/>
+        <field name="domain_force">[('staff_id.user_id', '=', user.id), ('state', '!=', 'draft')]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_staff'))]"/>
+    </record>
+    <record id="rule_laundry_pay_statement_all" model="ir.rule">
+        <field name="name">laundry.pay.statement: all</field>
+        <field name="model_id" ref="model_laundry_pay_statement"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_manager'))]"/>
+    </record>
+    <record id="rule_laundry_pay_statement_line_company" model="ir.rule">
+        <field name="name">laundry.pay.statement.line: own companies</field>
+        <field name="model_id" ref="model_laundry_pay_statement_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_pay_statement_line_own" model="ir.rule">
+        <field name="name">laundry.pay.statement.line: own work</field>
+        <field name="model_id" ref="model_laundry_pay_statement_line"/>
+        <field name="domain_force">[('statement_id.staff_id.user_id', '=', user.id), ('statement_id.state', '!=', 'draft')]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_staff'))]"/>
+    </record>
+    <record id="rule_laundry_pay_statement_line_all" model="ir.rule">
+        <field name="name">laundry.pay.statement.line: all</field>
+        <field name="model_id" ref="model_laundry_pay_statement_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_manager'))]"/>
+    </record>
+    <record id="rule_laundry_advance_company" model="ir.rule">
+        <field name="name">laundry.advance: own companies</field>
+        <field name="model_id" ref="model_laundry_advance"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_laundry_advance_own" model="ir.rule">
+        <field name="name">laundry.advance: own work</field>
+        <field name="model_id" ref="model_laundry_advance"/>
+        <field name="domain_force">[('staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_staff'))]"/>
+    </record>
+    <record id="rule_laundry_advance_all" model="ir.rule">
+        <field name="name">laundry.advance: all</field>
+        <field name="model_id" ref="model_laundry_advance"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_laundry.group_laundry_manager'))]"/>
+    </record>
+</odoo>
